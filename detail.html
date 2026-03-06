@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Details | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            padding-bottom: 30px;
+            background-image: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .header h5 {
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .step-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .container-form {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--secondary);
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(56, 178, 172, 0.2);
+        }
+
+        .section-title i {
+            width: 30px;
+            height: 30px;
+            background: rgba(56, 178, 172, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .form-label { 
+            color: #94a3b8; 
+            font-size: 0.8rem; 
+            margin-bottom: 6px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .required-star {
+            color: var(--danger);
+        }
+        
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(56, 178, 172, 0.15);
+            outline: none;
+        }
+
+        .form-control:disabled {
+            background: rgba(255, 255, 255, 0.02);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Error/Highlight States */
+        .form-control.error, .form-select.error {
+            border-color: var(--danger) !important;
+            background: rgba(239, 68, 68, 0.1);
+            animation: shake 0.5s ease;
+        }
+
+        .form-control.valid, .form-select.valid {
+            border-color: var(--success) !important;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.7rem;
+            margin-top: 5px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-weight: 800;
+            width: 100%;
+            margin-top: 30px;
+            color: white;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-save::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-save:hover::before {
+            left: 100%;
+        }
+
+        .btn-save:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 30px rgba(56, 178, 172, 0.3);
+        }
+
+        textarea.form-control { 
+            min-height: 100px; 
+            resize: none;
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Progress indicator */
+        .field-progress {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--dark-light);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .field-progress-text {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .field-count {
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .save-btn-container {
+            padding-bottom: 60px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="kyc.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <h5><i class="fa-solid fa-user-pen me-2"></i>Upload Your Details</h5>
+        <span class="step-badge">STEP 1/3</span>
+    </div>
+
+    <div class="container-form">
+        <form id="detailForm">
+            
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-user"></i> 
+                    Personal Information
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        Full Name (as per profile) <span class="required-star">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="fullName" placeholder="Enter your full name" required>
+                    <div class="error-message" id="fullNameError">
+                        <i class="fa-solid fa-circle-exclamation"></i> Full name is required
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Father / Mother Name</label>
+                    <input type="text" class="form-control" placeholder="Enter name (optional)">
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            Date of Birth <span class="required-star">*</span>
+                        </label>
+                        <input type="date" class="form-control" id="dob" required>
+                        <div class="error-message" id="dobError">
+                            <i class="fa-solid fa-circle-exclamation"></i> Date of birth is required
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            Gender <span class="required-star">*</span>
+                        </label>
+                        <select class="form-select" id="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="error-message" id="genderError">
+                            <i class="fa-solid fa-circle-exclamation"></i> Please select gender
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nationality <span class="required-star">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="nationality" placeholder="e.g. Pakistani" required>
+                    <div class="error-message" id="nationalityError">
+                        <i class="fa-solid fa-circle-exclamation"></i> Nationality is required
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-location-dot"></i> 
+                    Address Information
+                </div>
+                
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            Country <span class="required-star">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="country" placeholder="Country" required>
+                        <div class="error-message" id="countryError">
+                            <i class="fa-solid fa-circle-exclamation"></i> Country is required
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            Province / State <span class="required-star">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="province" placeholder="State" required>
+                        <div class="error-message" id="provinceError">
+                            <i class="fa-solid fa-circle-exclamation"></i> Province is required
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            City <span class="required-star">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="city" placeholder="City" required>
+                        <div class="error-message" id="cityError">
+                            <i class="fa-solid fa-circle-exclamation"></i> City is required
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label">
+                            Postal / ZIP Code <span class="required-star">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="postalCode" placeholder="12345" required>
+                        <div class="error-message" id="postalCodeError">
+                            <i class="fa-solid fa-circle-exclamation"></i> Postal code is required
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Full Residential Address <span class="required-star">*</span>
+                    </label>
+                    <textarea class="form-control" id="address" placeholder="House #, Street, Area..." required></textarea>
+                    <div class="error-message" id="addressError">
+                        <i class="fa-solid fa-circle-exclamation"></i> Address is required
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-phone"></i> 
+                    Contact Information
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Mobile Number <span class="required-star">*</span>
+                    </label>
+                    <input type="tel" class="form-control" id="mobile" placeholder="+92 300 1234567" required>
+                    <div class="error-message" id="mobileError">
+                        <i class="fa-solid fa-circle-exclamation"></i> Mobile number is required
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Alternate Mobile</label>
+                    <input type="tel" class="form-control" placeholder="Secondary Number (optional)">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Email (Verified)
+                    </label>
+                    <input type="email" class="form-control" value="ahmed@example.com" disabled>
+                    <div class="info-text"><i class="fa-solid fa-lock me-1"></i> Email cannot be changed</div>
+                </div>
+            </div>
+
+            <div class="save-btn-container">
+                <button type="submit" class="btn-save">
+                    <i class="fa-solid fa-check-circle me-2"></i>SAVE DETAILS
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('detailForm');
+        const requiredFields = ['fullName', 'dob', 'gender', 'nationality', 'country', 'province', 'city', 'postalCode', 'address', 'mobile'];
+
+        // Add input event listeners for real-time validation
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', function() {
+                    validateField(this);
+                });
+                field.addEventListener('change', function() {
+                    validateField(this);
+                });
+            }
+        });
+
+        function validateField(field) {
+            const errorElement = document.getElementById(field.id + 'Error');
+            let isValid = false;
+
+            if (field.type === 'select-one') {
+                isValid = field.value !== '';
+            } else {
+                isValid = field.value.trim() !== '';
+            }
+
+            if (isValid) {
+                field.classList.remove('error');
+                field.classList.add('valid');
+                if (errorElement) errorElement.classList.remove('show');
+            } else {
+                field.classList.remove('valid');
+                field.classList.add('error');
+                if (errorElement) errorElement.classList.add('show');
+            }
+
+            return isValid;
+        }
+
+        function validateAllFields() {
+            let allValid = true;
+            let firstErrorField = null;
+
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field && !validateField(field)) {
+                    allValid = false;
+                    if (!firstErrorField) {
+                        firstErrorField = field;
+                    }
+                }
+            });
+
+            if (firstErrorField) {
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstErrorField.focus();
+            }
+
+            return allValid;
+        }
+
+        function saveDetails(event) {
+            event.preventDefault();
+            
+            // Validate all fields
+            if (!validateAllFields()) {
+                // Shake the form
+                form.style.animation = 'none';
+                setTimeout(() => form.style.animation = 'shake 0.5s ease', 10);
+                return;
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('detailStatus', 'completed');
+            
+            // Show success
+            const btn = event.target.querySelector('.btn-save');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Saving...';
+            
+            setTimeout(() => {
+                alert("Your personal details have been saved successfully!");
+                window.location.href = 'kyc.html';
+            }, 1000);
+        }
+
+        // Initialize form
+        form.addEventListener('submit', saveDetails);
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20%, 60% { transform: translateX(-5px); }
+                40%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

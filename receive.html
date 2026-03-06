@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receive OTC | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body { background-color: var(--dark); color: var(--light); font-family: 'Segoe UI', sans-serif; margin: 0; }
+
+        /* 🧱 Header */
+        .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .container-receive { padding: 20px; max-width: 450px; margin: 0 auto; text-align: center; }
+
+        /* 📷 QR Section */
+        .qr-card { background: white; padding: 25px; border-radius: 25px; display: inline-block; margin-top: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        #qrcode img { margin: 0 auto; }
+
+        /* 🧾 Address Box */
+        .address-box { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 18px; margin: 30px 0; display: flex; align-items: center; justify-content: space-between; }
+        .address-text { font-family: monospace; font-size: 0.9rem; color: var(--secondary); word-break: break-all; text-align: left; padding-right: 10px; }
+
+        /* 🔔 Action Buttons */
+        .btn-group-custom { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-action { flex: 1; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: var(--card-bg); color: white; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; text-decoration: none; cursor: pointer; }
+        .btn-action:hover { background: rgba(255,255,255,0.15); border-color: var(--secondary); }
+
+        .security-note { font-size: 0.75rem; color: #94a3b8; background: rgba(239, 68, 68, 0.05); padding: 15px; border-radius: 12px; margin-top: 40px; border: 1px solid rgba(239, 68, 68, 0.1); line-height: 1.4; }
+
+        /* Toast Message */
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--secondary); color: var(--dark); padding: 10px 25px; border-radius: 30px; font-weight: bold; display: none; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="mainwallet.html" style="color: white;"><i class="fa-solid fa-chevron-left"></i></a>
+        <h6 class="m-0">Receive OTC</h6>
+        <i class="fa-solid fa-circle-info" style="opacity: 0.5;"></i>
+    </div>
+
+    <div class="container-receive">
+        <div class="qr-card" id="qrContainer">
+            <div id="qrcode"></div>
+        </div>
+        <p class="small text-muted mt-3">Scan this QR to receive OTC</p>
+
+        <div class="address-box">
+            <div class="address-text" id="walletAddress">0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M</div>
+            <i class="fa-solid fa-copy text-info fs-5" style="cursor: pointer;" onclick="copyAddress()" title="Copy Address"></i>
+        </div>
+
+        <div class="btn-group-custom">
+            <button class="btn-action" onclick="saveAsImage()">
+                <i class="fa-solid fa-file-image"></i> Save Image
+            </button>
+            <button class="btn-action" onclick="shareWallet()">
+                <i class="fa-solid fa-paper-plane"></i> Share
+            </button>
+        </div>
+
+        <div class="security-note text-start">
+            <i class="fa-solid fa-circle-exclamation me-2" style="color: #ef4444;"></i>
+            <b>Warning:</b> This address is only for <b>Otter Coin (OTC)</b>. Please do not send any other cryptocurrency to this address, as it may be lost forever.
+        </div>
+    </div>
+
+    <div id="toast">Address Copied!</div>
+
+    <script>
+        // Dummy Wallet Address
+        const walletAddr = "0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M";
+
+        // Generate Static QR Code
+        let qrcode = new QRCode(document.getElementById("qrcode"), {
+            text: walletAddr,
+            width: 200,
+            height: 200,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Function: Copy Address to Clipboard
+        function copyAddress() {
+            navigator.clipboard.writeText(walletAddr).then(() => {
+                const toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 2000);
+            });
+        }
+
+        // Function: Save QR Code as Image
+        function saveAsImage() {
+            const container = document.getElementById('qrContainer');
+            html2canvas(container).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'otter-wallet-qr.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        // Function: Share Wallet Address
+        function shareWallet() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Otter Coin Wallet',
+                    text: `My OTC Wallet Address: ${walletAddr}`,
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                alert("Sharing not supported. You can copy the address manually.");
+            }
+        }
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() { 
+            window.location.href = 'nointernet.html'; 
+        });
+        
+        // Check every 2 seconds for offline status
+        setInterval(function() { 
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html'; 
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

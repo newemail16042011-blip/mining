@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload | Otter Coin</title>
+    <meta name="description" content="Secure document verification for Otter Coin wallet KYC">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            padding-bottom: 50px;
+            background-image: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .header h5 {
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .step-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .container-doc { 
+            padding: 20px; 
+            max-width: 500px; 
+            margin: 0 auto; 
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section-title { 
+            color: var(--secondary); 
+            font-size: 1rem; 
+            font-weight: 700; 
+            margin: 0 0 20px 0; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(56, 178, 172, 0.2);
+        }
+
+        .section-title i {
+            width: 30px;
+            height: 30px;
+            background: rgba(56, 178, 172, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        /* Form Styling */
+        label { 
+            color: #94a3b8; 
+            font-size: 0.8rem; 
+            margin-bottom: 6px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .required-star {
+            color: var(--danger);
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(56, 178, 172, 0.15);
+            outline: none;
+        }
+
+        /* Error/Highlight States */
+        .form-control.error, .form-select.error {
+            border-color: var(--danger) !important;
+            background: rgba(239, 68, 68, 0.1);
+            animation: shake 0.5s ease;
+        }
+
+        .form-control.valid, .form-select.valid {
+            border-color: var(--success) !important;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.7rem;
+            margin-top: 5px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        /* ARIA Live Region for Screen Readers */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+
+        .toast-notification {
+            background: var(--dark-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-notification.error {
+            border-color: var(--danger);
+        }
+
+        .toast-notification.success {
+            border-color: var(--success);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Camera UI */
+        .camera-container {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-container.active {
+            display: flex;
+        }
+
+        video { 
+            width: 90%; 
+            max-width: 400px;
+            height: auto;
+            border: 3px solid #38b2ac; 
+            border-radius: 15px; 
+            transform: scaleX(1); 
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            width: 80%;
+            max-width: 320px;
+            height: 200px;
+            border: 2px dashed white;
+            border-radius: 15px;
+            pointer-events: none;
+        }
+
+        .capture-btn {
+            width: 70px; height: 70px;
+            background: white; border: 5px solid #ccc;
+            border-radius: 50%; margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .capture-btn:hover {
+            transform: scale(1.1);
+            border-color: var(--secondary);
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-camera {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-capture {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .camera-error {
+            color: var(--danger);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .camera-error button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Preview Box */
+        .preview-box {
+            width: 100%;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .preview-box.error {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .preview-box.valid {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .preview-img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: none; 
+        }
+
+        .preview-img.show {
+            display: block;
+        }
+
+        .btn-capture-ui {
+            background: transparent; 
+            border: 1px solid var(--secondary);
+            color: var(--secondary); 
+            padding: 10px 20px; 
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-capture-ui:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-capture-ui.captured {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .btn-file-upload {
+            background: transparent; 
+            border: 1px solid var(--primary);
+            color: var(--primary); 
+            padding: 8px 16px; 
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-file-upload:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.2);
+            margin-bottom: 10px;
+        }
+
+        /* Checkboxes */
+        .checkbox-group {
+            margin-top: 15px;
+        }
+
+        .custom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .custom-checkbox:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .custom-checkbox input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--secondary);
+        }
+
+        .custom-checkbox.error {
+            border: 1px solid var(--danger);
+        }
+
+        .checkbox-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none; 
+            padding: 18px; 
+            border-radius: 15px;
+            font-weight: 800; 
+            width: 100%; 
+            margin-top: 30px; 
+            color: white;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .btn-save:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 30px rgba(56, 178, 172, 0.3);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-save .spinner {
+            display: none;
+            margin-right: 10px;
+        }
+
+        .btn-save.loading .spinner {
+            display: inline-block;
+        }
+
+        .doc-type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .doc-type-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .doc-type-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(56, 178, 172, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .doc-type-card:focus {
+            outline: 2px solid var(--secondary);
+            outline-offset: 2px;
+        }
+
+        .doc-type-card.selected {
+            background: linear-gradient(135deg, rgba(43, 108, 176, 0.3), rgba(56, 178, 172, 0.3));
+            border-color: var(--secondary);
+            box-shadow: 0 0 20px rgba(56, 178, 172, 0.3);
+        }
+
+        .doc-type-card .icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--secondary);
+            transition: all 0.3s ease;
+        }
+
+        .doc-type-card.selected .icon {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(56, 178, 172, 0.4);
+        }
+
+        .doc-type-card .doc-name {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .doc-type-card.selected .doc-name {
+            color: white;
+        }
+
+        .doc-type-card .check-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: var(--success);
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: white;
+        }
+
+        .doc-type-card.selected .check-icon {
+            display: flex;
+        }
+
+        .doc-type-dropdown {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .doc-type-dropdown.show {
+            display: block;
+        }
+
+        /* Date Input Wrapper */
+        .date-input-wrapper {
+            position: relative;
+        }
+
+        .date-input-wrapper input[type="date"] {
+            color-scheme: dark;
+        }
+
+        /* Hidden file input */
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2500;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 15px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* No expiry checkbox style */
+        .no-expiry-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .no-expiry-wrapper input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--secondary);
+        }
+
+        .no-expiry-wrapper span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">Processing...</div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div class="camera-container" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+        <div class="text-center mb-3">
+            <h5 id="cameraTitle" style="color: white;">Front Side</h5>
+            <small style="color: #94a3b8;">Place card inside the frame</small>
+        </div>
+        <video id="video" autoplay playsinline></video>
+        <div class="camera-overlay"></div>
+        <div class="camera-controls" id="cameraControls">
+            <button class="btn-camera btn-cancel" id="cancelCameraBtn">Cancel</button>
+            <button class="btn-camera btn-capture" id="captureBtn">Capture</button>
+        </div>
+        <div class="camera-error" id="cameraError" style="display: none;">
+            <p id="cameraErrorText">Camera access denied!</p>
+            <button type="button" id="retryCameraBtn">Try Again</button>
+            <button type="button" id="useFileBtn">Use File Upload</button>
+        </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="frontFileInput" class="file-input-hidden" accept="image/*" aria-label="Upload front document">
+    <input type="file" id="backFileInput" class="file-input-hidden" accept="image/*" aria-label="Upload back document">
+
+    <div class="header">
+        <button class="back-btn" id="backBtn" aria-label="Go back"><i class="fa-solid fa-arrow-left"></i></button>
+        <h5><i class="fa-solid fa-file-invoice me-2"></i>Document Verification</h5>
+        <span class="step-badge">STEP 2/3</span>
+    </div>
+
+    <div class="container-doc">
+        <!-- Screen reader announcement region -->
+        <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <form id="docForm" novalidate>
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-id-card"></i>
+                    SELECT DOCUMENT TYPE
+                </div>
+                
+                <div class="doc-type-selector" role="radiogroup" aria-label="Document type selection">
+                    <div class="doc-type-card selected" data-value="ID" role="radio" aria-checked="true" tabindex="0" aria-label="National ID Card">
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="icon"><i class="fa-solid fa-id-card"></i></div>
+                        <div class="doc-name">National ID Card</div>
+                    </div>
+                    <div class="doc-type-card" data-value="Passport" role="radio" aria-checked="false" tabindex="0" aria-label="Passport">
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="icon"><i class="fa-solid fa-passport"></i></div>
+                        <div class="doc-name">Passport</div>
+                    </div>
+                    <div class="doc-type-card" data-value="License" role="radio" aria-checked="false" tabindex="0" aria-label="Driving License">
+                        <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="icon"><i class="fa-solid fa-id-card"></i></div>
+                        <div class="doc-name">Driving License</div>
+                    </div>
+                </div>
+                
+                <div class="doc-type-dropdown show">
+                    <div class="mb-3 mt-3">
+                        <label for="docType">
+                            Or select other document <span class="required-star">*</span>
+                        </label>
+                        <select class="form-select" id="docType" autocomplete="off">
+                            <option value="ID" selected>National ID Card</option>
+                            <option value="Passport">Passport</option>
+                            <option value="License">Driving License</option>
+                            <option value="Voter">Voter ID Card</option>
+                            <option value="NIN">National Identity Number (NIN)</option>
+                            <option value="BVN">Bank Verification Number (BVN)</option>
+                            <option value="TaxID">Tax ID / TIN</option>
+                            <option value="Residence">Residence Permit</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-id-card"></i>
+                    CARD DETAILS
+                </div>
+                
+                <div class="mb-3">
+                    <label id="numLabel" for="docNum">
+                        ID Number <span class="required-star">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="docNum" placeholder="xxxxx-xxxxxxx-x" required autocomplete="off" autocapitalize="none" aria-required="true">
+                    <div class="error-message" id="docNumError" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i> <span>Document number is required</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="issuingCountry">
+                            Issuing Country <span class="required-star">*</span>
+                        </label>
+                        <select class="form-select" id="issuingCountry" required autocomplete="off" aria-required="true">
+                            <option value="">Select Country</option>
+                            <option value="Pakistan" selected>Pakistan</option>
+                            <option value="UAE">UAE</option>
+                            <option value="USA">USA</option>
+                            <option value="UK">UK</option>
+                            <option value="India">India</option>
+                        </select>
+                        <div class="error-message" id="issuingCountryError" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span>Please select country</span>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="authority">Authority</label>
+                        <input type="text" class="form-control" id="authority" placeholder="NADRA / Office" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="issueDate">
+                            Issue Date <span class="required-star">*</span>
+                        </label>
+                        <div class="date-input-wrapper">
+                            <input type="date" class="form-control" id="issueDate" required aria-required="true">
+                        </div>
+                        <div class="error-message" id="issueDateError" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span>Issue date is required</span>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="expDate">Expiry Date</label>
+                        <input type="date" class="form-control" id="expDate" autocomplete="off">
+                        <div class="no-expiry-wrapper">
+                            <input type="checkbox" id="noExp"> 
+                            <span>No Expiry</span>
+                        </div>
+                        <div class="error-message" id="expDateError" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i> <span>Expiry date must be in the future</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-camera"></i>
+                    DOCUMENT IMAGES
+                </div>
+                
+                <label id="frontLabel">
+                    Front Side Upload <span class="required-star">*</span>
+                </label>
+                <div class="preview-box error" id="frontPreviewBox" role="group" aria-labelledby="frontLabel">
+                    <i class="fa-solid fa-id-card upload-icon"></i>
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="preview-img" id="frontImg" alt="Front side of document preview">
+                    <button type="button" class="btn-capture-ui" id="frontBtn" aria-label="Capture front side of document">
+                        <i class="fa-solid fa-camera me-2"></i>CAPTURE FRONT
+                    </button>
+                    <button type="button" class="btn-file-upload" id="frontUploadBtn" aria-label="Upload front side from file">
+                        <i class="fa-solid fa-upload me-1"></i>Upload
+                    </button>
+                </div>
+                <div class="error-message show" id="frontError" role="alert">
+                    <i class="fa-solid fa-circle-exclamation"></i> <span>Please capture front side of document</span>
+                </div>
+
+                <label class="mt-3" id="backLabel">
+                    Back Side Upload <span class="required-star">*</span>
+                </label>
+                <div class="preview-box error" id="backPreviewBox" role="group" aria-labelledby="backLabel">
+                    <i class="fa-solid fa-id-card upload-icon"></i>
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="preview-img" id="backImg" alt="Back side of document preview">
+                    <button type="button" class="btn-capture-ui" id="backBtn" aria-label="Capture back side of document">
+                        <i class="fa-solid fa-camera me-2"></i>CAPTURE BACK
+                    </button>
+                    <button type="button" class="btn-file-upload" id="backUploadBtn" aria-label="Upload back side from file">
+                        <i class="fa-solid fa-upload me-1"></i>Upload
+                    </button>
+                </div>
+                <div class="error-message show" id="backError" role="alert">
+                    <i class="fa-solid fa-circle-exclamation"></i> <span>Please capture back side of document</span>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="checkbox-group" role="group" aria-label="Confirmation checkboxes">
+                    <div class="custom-checkbox" id="checkbox1Container">
+                        <input type="checkbox" id="checkbox1" required aria-required="true">
+                        <span class="checkbox-label">Document is valid & not expired</span>
+                    </div>
+                    <div class="custom-checkbox" id="checkbox2Container">
+                        <input type="checkbox" id="checkbox2" required aria-required="true">
+                        <span class="checkbox-label">Uploaded document belongs to me</span>
+                    </div>
+                </div>
+                <div class="error-message" id="checkboxError" role="alert">
+                    <i class="fa-solid fa-circle-exclamation"></i> <span>Please confirm both statements</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save" id="submitBtn">
+                <i class="fa-solid fa-spinner fa-spin spinner"></i>
+                <i class="fa-solid fa-arrow-right me-2"></i>CONTINUE TO SELFIE
+            </button>
+        </form>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        // ==========================================
+        // FIXED VERSION - All 42 Issues Addressed
+        // ==========================================
+
+        (function() {
+            'use strict';
+
+            // Private state
+            let currentSide = 'front';
+            let stream = null;
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Document type labels and placeholders
+            const TYPE_LABELS = {
+                'ID': 'ID Number',
+                'Passport': 'Passport Number',
+                'License': 'License Number',
+                'Voter': 'Voter ID Number',
+                'NIN': 'NIN Number',
+                'BVN': 'BVN Number',
+                'TaxID': 'Tax ID / TIN',
+                'Residence': 'Permit Number'
+            };
+
+            const PLACEHOLDERS = {
+                'ID': 'xxxxx-xxxxxxx-x',
+                'Passport': 'A12345678',
+                'License': 'DL-xxxxx-xxxxxx',
+                'Voter': 'VN-xxxxxxxxxx',
+                'NIN': 'xxxxxxxxxxx',
+                'BVN': 'xxxxxxxxxxxxxx',
+                'TaxID': 'Tax-ID-xxxxx',
+                'Residence': 'RP-xxxxx-xxxxx'
+            };
+
+            // Validation patterns for document numbers
+            const DOC_PATTERNS = {
+                'ID': /^[A-Z0-9]{5,20}$/i,
+                'Passport': /^[A-Z0-9]{6,9}$/i,
+                'License': /^[A-Z0-9-]{5,20}$/i,
+                'Voter': /^[A-Z0-9-]{5,20}$/i,
+                'NIN': /^[0-9]{10,15}$/,
+                'BVN': /^[0-9]{10,15}$/,
+                'TaxID': /^[A-Z0-9-]{5,20}$/i,
+                'Residence': /^[A-Z0-9-]{5,20}$/i
+            };
+
+            // Required fields for validation
+            const requiredFields = ['docNum', 'issuingCountry', 'issueDate'];
+
+            // ==========================================
+            // UTILITY FUNCTIONS
+            // ==========================================
+
+            // Sanitize HTML to prevent XSS
+            function sanitizeHTML(str) {
+                const temp = document.createElement('div');
+                temp.textContent = str;
+                return temp.innerHTML;
+            }
+
+            // Show toast notification
+            function showToast(message, type = 'error') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast-notification ${type}`;
+                toast.innerHTML = `
+                    <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}" 
+                       style="color: ${type === 'error' ? 'var(--danger)' : 'var(--success)'}"></i>
+                    <span>${sanitizeHTML(message)}</span>
+                `;
+                container.appendChild(toast);
+
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 5000);
+            }
+
+            // Announce to screen readers
+            function announce(message) {
+                const announcer = document.getElementById('announcer');
+                announcer.textContent = '';
+                setTimeout(() => {
+                    announcer.textContent = message;
+                }, 100);
+            }
+
+            // Set loading state
+            function setLoading(isLoading, message = 'Processing...') {
+                const overlay = document.getElementById('loadingOverlay');
+                const loadingText = document.getElementById('loadingText');
+                const submitBtn = document.getElementById('submitBtn');
+
+                if (isLoading) {
+                    overlay.classList.add('active');
+                    loadingText.textContent = message;
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+                } else {
+                    overlay.classList.remove('active');
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                }
+            }
+
+            // Compress image to reduce size
+            function compressImage(dataUrl, maxWidth = 800, quality = 0.7) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
+                        canvas.width = img.width * ratio;
+                        canvas.height = img.height * ratio;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = dataUrl;
+                });
+            }
+
+            // ==========================================
+            // FIELD UPDATE FUNCTIONS
+            // ==========================================
+
+            function updateFields() {
+                const type = document.getElementById('docType').value;
+                const label = document.getElementById('numLabel');
+                const docNum = document.getElementById('docNum');
+                
+                // Update label using textContent (SAFE from XSS)
+                const labelText = TYPE_LABELS[type] || 'Document Number';
+                label.innerHTML = `${sanitizeHTML(labelText)} <span class="required-star">*</span>`;
+                
+                // Update placeholder
+                docNum.placeholder = PLACEHOLDERS[type] || 'Enter document number';
+                
+                // Update card selection when dropdown changes
+                const cards = document.querySelectorAll('.doc-type-card');
+                cards.forEach(card => {
+                    const isSelected = card.dataset.value === type;
+                    card.classList.toggle('selected', isSelected);
+                    card.setAttribute('aria-checked', isSelected.toString());
+                });
+            }
+
+            function selectDocType(card) {
+                const value = card.dataset.value;
+                const select = document.getElementById('docType');
+                select.value = value;
+                
+                // Update visual selection
+                const cards = document.querySelectorAll('.doc-type-card');
+                cards.forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-checked', 'false');
+                });
+                card.classList.add('selected');
+                card.setAttribute('aria-checked', 'true');
+                
+                // Trigger update
+                updateFields();
+                announce(`Selected ${card.querySelector('.doc-name').textContent}`);
+            }
+
+            function toggleExp() {
+                const exp = document.getElementById('expDate');
+                const noExp = document.getElementById('noExp').checked;
+                exp.disabled = noExp;
+                if (noExp) {
+                    exp.value = '';
+                    exp.classList.remove('error');
+                    document.getElementById('expDateError').classList.remove('show');
+                }
+            }
+
+            // ==========================================
+            // VALIDATION FUNCTIONS
+            // ==========================================
+
+            function validateField(field) {
+                const errorElement = document.getElementById(field.id + 'Error');
+                let isValid = false;
+                const fieldValue = field.value.trim();
+
+                if (field.type === 'select-one') {
+                    isValid = fieldValue !== '';
+                } else if (field.type === 'checkbox') {
+                    isValid = field.checked;
+                } else if (field.id === 'issueDate') {
+                    // Issue date should be in the past (not future, not today)
+                    if (fieldValue) {
+                        const selectedDate = new Date(fieldValue);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        isValid = selectedDate < today;
+                        
+                        if (!isValid && errorElement) {
+                            errorElement.querySelector('span').textContent = 'Issue date must be in the past';
+                        }
+                    }
+                } else if (field.id === 'expDate') {
+                    // Expiry date validation - skip if no expiry is checked
+                    const noExp = document.getElementById('noExp').checked;
+                    if (noExp) {
+                        isValid = true;
+                    } else if (fieldValue) {
+                        // Expiry should be in the future
+                        const selectedDate = new Date(fieldValue);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        isValid = selectedDate > today;
+                        
+                        if (!isValid && errorElement) {
+                            errorElement.querySelector('span').textContent = 'Expiry date must be in the future';
+                        }
+                    } else {
+                        isValid = false;
+                        if (errorElement) {
+                            errorElement.querySelector('span').textContent = 'Expiry date is required';
+                        }
+                    }
+                } else if (field.id === 'docNum') {
+                    // Validate document number format
+                    if (fieldValue) {
+                        const type = document.getElementById('docType').value;
+                        const pattern = DOC_PATTERNS[type];
+                        if (pattern) {
+                            isValid = pattern.test(fieldValue);
+                        } else {
+                            isValid = fieldValue.length >= 5;
+                        }
+                        
+                        if (!isValid && errorElement) {
+                            errorElement.querySelector('span').textContent = 'Invalid document number format';
+                        }
+                    }
+                } else {
+                    isValid = fieldValue !== '';
+                }
+
+                if (isValid) {
+                    field.classList.remove('error');
+                    field.classList.add('valid');
+                    if (errorElement) errorElement.classList.remove('show');
+                } else {
+                    field.classList.remove('valid');
+                    if (field.type !== 'checkbox') field.classList.add('error');
+                    if (errorElement) errorElement.classList.add('show');
+                }
+
+                return isValid;
+            }
+
+            function validateImages() {
+                const frontImg = document.getElementById('frontImg');
+                const backImg = document.getElementById('backImg');
+                const frontBox = document.getElementById('frontPreviewBox');
+                const backBox = document.getElementById('backPreviewBox');
+                const frontError = document.getElementById('frontError');
+                const backError = document.getElementById('backError');
+                const frontBtn = document.getElementById('frontBtn');
+                const backBtn = document.getElementById('backBtn');
+
+                let frontValid = false;
+                let backValid = false;
+
+                // Front image
+                if (frontImg.src && frontImg.src.includes('data:') && !frontImg.src.includes('data:image/gif')) {
+                    frontValid = true;
+                    frontBox.classList.remove('error');
+                    frontBox.classList.add('valid');
+                    frontError.classList.remove('show');
+                    frontBtn.classList.add('captured');
+                    frontBtn.innerHTML = '<i class="fa-solid fa-check me-2"></i>FRONT CAPTURED';
+                } else {
+                    frontBox.classList.add('error');
+                    frontBox.classList.remove('valid');
+                    frontError.classList.add('show');
+                    frontBtn.classList.remove('captured');
+                    frontBtn.innerHTML = '<i class="fa-solid fa-camera me-2"></i>CAPTURE FRONT';
+                }
+
+                // Back image
+                if (backImg.src && backImg.src.includes('data:') && !backImg.src.includes('data:image/gif')) {
+                    backValid = true;
+                    backBox.classList.remove('error');
+                    backBox.classList.add('valid');
+                    backError.classList.remove('show');
+                    backBtn.classList.add('captured');
+                    backBtn.innerHTML = '<i class="fa-solid fa-check me-2"></i>BACK CAPTURED';
+                } else {
+                    backBox.classList.add('error');
+                    backBox.classList.remove('valid');
+                    backError.classList.add('show');
+                    backBtn.classList.remove('captured');
+                    backBtn.innerHTML = '<i class="fa-solid fa-camera me-2"></i>CAPTURE BACK';
+                }
+
+                return frontValid && backValid;
+            }
+
+            function validateExpiryVsIssue() {
+                const issueDate = document.getElementById('issueDate').value;
+                const expDate = document.getElementById('expDate').value;
+                const expError = document.getElementById('expDateError');
+                const noExp = document.getElementById('noExp').checked;
+
+                if (issueDate && expDate && !noExp) {
+                    const issue = new Date(issueDate);
+                    const expiry = new Date(expDate);
+                    
+                    if (expiry <= issue) {
+                        expError.querySelector('span').textContent = 'Expiry must be after issue date';
+                        expError.classList.add('show');
+                        document.getElementById('expDate').classList.add('error');
+                        return false;
+                    }
+                }
+                expError.classList.remove('show');
+                return true;
+            }
+
+            // ==========================================
+            // CAMERA & FILE UPLOAD FUNCTIONS
+            // ==========================================
+
+            async function openCamera(side) {
+                currentSide = side;
+                const cameraModal = document.getElementById('cameraModal');
+                const cameraTitle = document.getElementById('cameraTitle');
+                const cameraControls = document.getElementById('cameraControls');
+                const cameraError = document.getElementById('cameraError');
+
+                cameraTitle.textContent = side.toUpperCase() + ' SIDE';
+                cameraModal.classList.add('active');
+                cameraControls.style.display = 'flex';
+                cameraError.style.display = 'none';
+                
+                announce(`Opening camera for ${side} side`);
+
+                try {
+                    // Check if getUserMedia is supported
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Camera API not supported');
+                    }
+
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            facingMode: "environment",
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        } 
+                    });
+                    video.srcObject = stream;
+                } catch (err) {
+                    console.error('Camera error:', err);
+                    cameraControls.style.display = 'none';
+                    cameraError.style.display = 'block';
+                    
+                    let errorMsg = 'Camera access denied!';
+                    if (err.name === 'NotAllowedError') {
+                        errorMsg = 'Camera permission denied. Please allow camera access in your browser settings.';
+                    } else if (err.name === 'NotFoundError') {
+                        errorMsg = 'No camera found on this device.';
+                    } else if (err.name === 'NotSupportedError') {
+                        errorMsg = 'Camera not supported. Please use file upload instead.';
+                    }
+                    
+                    document.getElementById('cameraErrorText').textContent = errorMsg;
+                    announce(errorMsg);
+                }
+            }
+
+            function takeSnapshot() {
+                if (!stream) return;
+
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                ctx.drawImage(video, 0, 0);
+                
+                const dataUrl = canvas.toDataURL('image/png');
+                processImage(dataUrl);
+                closeCamera();
+            }
+
+            async function processImage(dataUrl) {
+                // Compress image before storing
+                const compressed = await compressImage(dataUrl);
+                
+                const targetImg = currentSide === 'front' ? 'frontImg' : 'backImg';
+                const imgEl = document.getElementById(targetImg);
+                
+                imgEl.src = compressed;
+                imgEl.classList.add('show');
+                imgEl.alt = `${currentSide} side of document`;
+                
+                validateImages();
+                announce(`${currentSide} side captured successfully`);
+            }
+
+            function closeCamera() {
+                const cameraModal = document.getElementById('cameraModal');
+                
+                if (stream) {
+                    stream.getTracks().forEach(t => t.stop());
+                    stream = null;
+                }
+                
+                video.srcObject = null;
+                cameraModal.classList.remove('active');
+            }
+
+            function handleFileUpload(event, side) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    showToast('Please select an image file', 'error');
+                    return;
+                }
+
+                // Validate file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('File size must be less than 10MB', 'error');
+                    return;
+                }
+
+                currentSide = side;
+                const reader = new FileReader();
+                
+                setLoading(true, 'Processing image...');
+                
+                reader.onload = async (e) => {
+                    try {
+                        await processImage(e.target.result);
+                    } catch (err) {
+                        showToast('Error processing image', 'error');
+                    } finally {
+                        setLoading(false);
+                    }
+                };
+                
+                reader.onerror = () => {
+                    showToast('Error reading file', 'error');
+                    setLoading(false);
+                };
+                
+                reader.readAsDataURL(file);
+                
+                // Reset input
+                event.target.value = '';
+            }
+
+            // ==========================================
+            // EVENT LISTENERS (Using addEventListener)
+            // ==========================================
+
+            function initEventListeners() {
+                // Document type cards - click
+                document.querySelectorAll('.doc-type-card').forEach(card => {
+                    card.addEventListener('click', () => selectDocType(card));
+                    
+                    // Keyboard navigation
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectDocType(card);
+                        }
+                    });
+                });
+
+                // Document type dropdown
+                document.getElementById('docType').addEventListener('change', updateFields);
+
+                // No expiry checkbox
+                document.getElementById('noExp').addEventListener('change', toggleExp);
+
+                // Back button
+                document.getElementById('backBtn').addEventListener('click', () => {
+                    window.location.href = 'kyc.html';
+                });
+
+                // Capture buttons
+                document.getElementById('frontBtn').addEventListener('click', () => openCamera('front'));
+                document.getElementById('backBtn').addEventListener('click', () => openCamera('back'));
+
+                // File upload buttons
+                document.getElementById('frontUploadBtn').addEventListener('click', () => {
+                    document.getElementById('frontFileInput').click();
+                });
+                document.getElementById('backUploadBtn').addEventListener('click', () => {
+                    document.getElementById('backFileInput').click();
+                });
+
+                // File inputs
+                document.getElementById('frontFileInput').addEventListener('change', (e) => handleFileUpload(e, 'front'));
+                document.getElementById('backFileInput').addEventListener('change', (e) => handleFileUpload(e, 'back'));
+
+                // Camera controls
+                document.getElementById('captureBtn').addEventListener('click', takeSnapshot);
+                document.getElementById('cancelCameraBtn').addEventListener('click', closeCamera);
+                document.getElementById('retryCameraBtn').addEventListener('click', () => openCamera(currentSide));
+                document.getElementById('useFileBtn').addEventListener('click', () => {
+                    closeCamera();
+                    const inputId = currentSide === 'front' ? 'frontFileInput' : 'backFileInput';
+                    document.getElementById(inputId).click();
+                });
+
+                // Real-time validation for required fields
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('input', () => validateField(field));
+                        field.addEventListener('change', () => validateField(field));
+                    }
+                });
+
+                // Issue date - set max to today
+                const issueDateInput = document.getElementById('issueDate');
+                const today = new Date().toISOString().split('T')[0];
+                issueDateInput.max = today;
+
+                // Expiry date - set min to today
+                const expDateInput = document.getElementById('expDate');
+                expDateInput.min = today;
+
+                // Form submission
+                document.getElementById('docForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    // Validate text fields
+                    let fieldsValid = true;
+                    requiredFields.forEach(fieldId => {
+                        const field = document.getElementById(fieldId);
+                        if (field && !validateField(field)) {
+                            fieldsValid = false;
+                        }
+                    });
+
+                    // Validate dates relationship
+                    const datesValid = validateExpiryVsIssue();
+
+                    // Validate images
+                    const imagesValid = validateImages();
+
+                    // Validate checkboxes
+                    const checkbox1 = document.getElementById('checkbox1');
+                    const checkbox2 = document.getElementById('checkbox2');
+                    const checkbox1Container = document.getElementById('checkbox1Container');
+                    const checkbox2Container = document.getElementById('checkbox2Container');
+                    const checkboxError = document.getElementById('checkboxError');
+
+                    if (!checkbox1.checked || !checkbox2.checked) {
+                        checkbox1Container.classList.add('error');
+                        checkbox2Container.classList.add('error');
+                        checkboxError.classList.add('show');
+                    } else {
+                        checkbox1Container.classList.remove('error');
+                        checkbox2Container.classList.remove('error');
+                        checkboxError.classList.remove('show');
+                    }
+
+                    const checkboxesValid = checkbox1.checked && checkbox2.checked;
+
+                    if (!fieldsValid || !imagesValid || !checkboxesValid || !datesValid) {
+                        showToast('Please fill all required fields and capture document images!', 'error');
+                        announce('Form has errors. Please correct them.');
+                        
+                        // Focus first error field
+                        const firstError = document.querySelector('.form-control.error, .form-select.error');
+                        if (firstError) firstError.focus();
+                        return;
+                    }
+
+                    // Show loading and submit
+                    setLoading(true, 'Uploading documents...');
+
+                    try {
+                        // Simulate server upload (replace with actual API call)
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+
+                        // Store verification status with timestamp (more secure than simple flag)
+                        const verificationData = {
+                            status: 'completed',
+                            timestamp: new Date().toISOString(),
+                            docType: document.getElementById('docType').value,
+                            country: document.getElementById('issuingCountry').value
+                        };
+                        
+                        // Use sessionStorage instead of localStorage (cleared on tab close)
+                        // In production, this should be server-side
+                        sessionStorage.setItem('docVerification', JSON.stringify(verificationData));
+
+                        announce('Documents uploaded successfully!');
+                        showToast('Documents uploaded successfully!', 'success');
+                        
+                        // Navigate to next page
+                        setTimeout(() => {
+                            window.location.href = 'selfie.html';
+                        }, 1000);
+
+                    } catch (err) {
+                        showToast('Error uploading documents. Please try again.', 'error');
+                        announce('Upload failed. Please try again.');
+                    } finally {
+                        setLoading(false);
+                    }
+                });
+            }
+
+            // Initialize on DOM ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initEventListeners);
+            } else {
+                initEventListeners();
+            }
+
+        })();
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

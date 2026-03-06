@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Wallet | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn { font-size: 1.2rem; color: white; text-decoration: none; }
+
+        .container-wallet {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+            color: #f87171;
+        }
+
+        /* Phrases Grid */
+        .phrases-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .phrase-item {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 5px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .phrase-num { color: var(--secondary); margin-right: 5px; font-weight: bold; }
+
+        /* Action Buttons */
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .btn-action {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .btn-action:hover { background: rgba(255,255,255,0.2); }
+
+        .btn-next {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 1px;
+        }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <div class="header">
+        <a href="wallet.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <h5 class="m-0">Back Up Wallet</h5>
+    </div>
+
+    <div class="container-wallet">
+        <div class="warning-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <b>DO NOT</b> share these 12 phrases with anyone. Anyone with these words can take your coins forever.
+        </div>
+
+        <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px;">Write down or save these 12 words in the correct order.</p>
+
+        <div id="captureArea">
+            <div class="phrases-grid" id="phraseContainer">
+                </div>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-action" onclick="copyPhrases()">
+                <i class="fa-solid fa-copy me-2"></i> Copy
+            </button>
+            <button class="btn-action" onclick="downloadImage()">
+                <i class="fa-solid fa-image me-2"></i> Save Image
+            </button>
+        </div>
+
+        <button class="btn-next" onclick="window.location.href='verifyphrase.html'">NEXT</button>
+    </div>
+
+    <script>
+        const words = ["apple", "ocean", "silver", "mountain", "crystal", "bridge", "planet", "wisdom", "forest", "glory", "vessel", "spirit"];
+
+        // 1. Generate Phrases UI
+        const container = document.getElementById('phraseContainer');
+        words.forEach((word, index) => {
+            const div = document.createElement('div');
+            div.className = 'phrase-item';
+            div.innerHTML = `<span class="phrase-num">${index + 1}</span> ${word}`;
+            container.appendChild(div);
+        });
+
+        // 2. Copy to Clipboard
+        function copyPhrases() {
+            const text = words.map((w, i) => `${i + 1}. ${w}`).join('\n');
+            navigator.clipboard.writeText(text);
+            showNotification('Phrases copied to clipboard!');
+        }
+
+        // 3. Save as Image Logic
+        function downloadImage() {
+            const area = document.getElementById('captureArea');
+            html2canvas(area, { backgroundColor: '#0f172a' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'otter-wallet-recovery.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                showNotification('Wallet backup image saved!');
+            });
+        }
+        
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+    
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

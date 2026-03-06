@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Frozen | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .freeze-container {
+            text-align: center;
+            padding: 40px;
+            max-width: 500px;
+        }
+
+        .freeze-icon {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--danger), #b91c1c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 50px rgba(239, 68, 68, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 50px rgba(239, 68, 68, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(239, 68, 68, 0.8); }
+        }
+
+        .freeze-icon i {
+            font-size: 4rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--danger);
+        }
+
+        .message {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .status-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-box i {
+            color: var(--danger);
+            margin-right: 10px;
+        }
+
+        .status-box span {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .waiting-message {
+            color: #64748b;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Check for unfreeze every 5 seconds */
+        .auto-refresh {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="freeze-container">
+        <div class="freeze-icon">
+            <i class="fas fa-snowflake"></i>
+        </div>
+        
+        <h1>ACCOUNTS FROZEN</h1>
+        
+        <p class="message">
+            All user accounts have been temporarily frozen by the administrator. 
+            You cannot perform any transactions, mining, or profile changes at this time.
+        </p>
+        
+        <div class="status-box">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Account Status: FROZEN</span>
+        </div>
+        
+        <div class="waiting-message">
+            <div class="spinner"></div>
+            Waiting for administrator to unfreeze...
+        </div>
+    </div>
+
+    <div class="auto-refresh">
+        <i class="fas fa-sync-alt me-2"></i>
+        Checking status every 5 seconds
+    </div>
+
+    <script>
+        // Check if admin has unfrozen accounts
+        function checkFreezeStatus() {
+            const isGlobalFrozen = localStorage.getItem('globalFreeze') === 'true';
+            
+            if (!isGlobalFrozen) {
+                // Account unfrozen - redirect back to dashboard
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // Check every 5 seconds
+        setInterval(checkFreezeStatus, 5000);
+
+        // Also check on page load
+        checkFreezeStatus();
+
+        // Prevent going back
+        history.pushState(null, null, location.href);
+        window.onpopstate = function() {
+            history.pushState(null, null, location.href);
+        };
+    </script>
+</body>
+</html>

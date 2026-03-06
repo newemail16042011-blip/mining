@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-bottom: 30px;
+        }
+
+        .container-main {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-top: 10px;
+        }
+
+        .back-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--light);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 0;
+        }
+
+        .header-actions {
+            margin-left: auto;
+        }
+
+        .mark-all-btn {
+            background: transparent;
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .mark-all-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .noti-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer 0.3;
+            transition:s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .noti-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .noti-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            gap: 12px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .noti-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .noti-card.unread {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .noti-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .noti-icon.referral {
+            background: rgba(56, 178, 172, 0.2);
+            color: var(--secondary);
+        }
+
+        .noti-icon.reward {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .noti-icon.alert {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .noti-icon.info {
+            background: rgba(43, 108, 176, 0.2);
+            color: var(--primary);
+        }
+
+        .noti-icon.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .noti-icon.kyc {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .noti-icon.wallet {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .noti-icon.transaction {
+            background: rgba(14, 165, 233, 0.2);
+            color: #0ea5e9;
+        }
+
+        .noti-icon.report {
+            background: rgba(236, 72, 153, 0.2);
+            color: #ec4899;
+        }
+
+        .noti-content {
+            flex: 1;
+        }
+
+        .noti-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .noti-message {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .noti-time {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-main">
+        <div class="page-header">
+            <a href="dashboard.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h1 class="page-title">Notifications</h1>
+            <div class="header-actions">
+                <button class="mark-all-btn" onclick="markAllRead()">
+                    <i class="fa-solid fa-check-double"></i> Mark all read
+                </button>
+            </div>
+        </div>
+
+        <div class="noti-tabs">
+            <button class="tab-btn active" onclick="filterNoti('all', this)">All</button>
+            <button class="tab-btn" onclick="filterNoti('alert', this)">Team</button>
+            <button class="tab-btn" onclick="filterNoti('kyc', this)">KYC</button>
+            <button class="tab-btn" onclick="filterNoti('wallet', this)">Wallet</button>
+            <button class="tab-btn" onclick="filterNoti('transaction', this)">Transaction</button>
+            <button class="tab-btn" onclick="filterNoti('report', this)">Report</button>
+        </div>
+
+        <div class="noti-list" id="notiList">
+            <!-- KYC Notifications -->
+            <div class="noti-card unread" data-type="kyc" onclick="handleNotiClick('kyc', 'KYC Approved')">
+                <div class="noti-icon success">
+                    <i class="fa-solid fa-check-circle"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">KYC Approved</div>
+                    <div class="noti-message">Your identity verification has been approved successfully!</div>
+                    <div class="noti-time">Just now</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="kyc" onclick="handleNotiClick('kyc', 'KYC Rejected')">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-xmark-circle"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">KYC Rejected</div>
+                    <div class="noti-message">Your KYC verification was rejected. Please resubmit your documents.</div>
+                    <div class="noti-time">1 hour ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Wallet Notifications -->
+            <div class="noti-card unread" data-type="wallet" onclick="handleNotiClick('wallet', 'Wallet Frozen')">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Wallet Frozen</div>
+                    <div class="noti-message">Your wallet has been frozen due to security concerns. Contact support.</div>
+                    <div class="noti-time">3 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="wallet" onclick="handleNotiClick('wallet', 'Wallet Unfrozen')">
+                <div class="noti-icon success">
+                    <i class="fa-solid fa-unlock"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Wallet Unfrozen</div>
+                    <div class="noti-message">Your wallet has been unfrozen and is now active!</div>
+                    <div class="noti-time">4 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Transaction Notifications -->
+            <div class="noti-card unread" data-type="transaction" onclick="location.href='transaction.html'">
+                <div class="noti-icon transaction">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Transaction Approved</div>
+                    <div class="noti-message">Your transaction of 500 OTC has been approved and processed.</div>
+                    <div class="noti-time">5 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="transaction" onclick="location.href='transaction.html'">
+                <div class="noti-icon success">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Transaction Received</div>
+                    <div class="noti-message">You received 250 OTC from John Doe.</div>
+                    <div class="noti-time">5 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="transaction" onclick="location.href='transaction.html'">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Transaction Rejected</div>
+                    <div class="noti-message">Your transaction of 500 OTC was rejected. Please try again.</div>
+                    <div class="noti-time">6 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Report Notifications -->
+            <div class="noti-card unread" data-type="report" onclick="handleNotiClick('report', 'Report Submitted')">
+                <div class="noti-icon info">
+                    <i class="fa-solid fa-flag"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Report Submitted</div>
+                    <div class="noti-message">Your report has been submitted successfully. Reference: #RPT-2847</div>
+                    <div class="noti-time">1 day ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="report" onclick="location.href='history.html'">
+                <div class="noti-icon info">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Admin Reply</div>
+                    <div class="noti-message">Admin has replied to your report. Check report details for more info.</div>
+                    <div class="noti-time">1 day ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Team Notifications -->
+            <div class="noti-card unread" data-type="alert" onclick="handleNotiClick('alert', 'Multiple Inactive Members')">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-users-slash"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">3 Team Members Inactive</div>
+                    <div class="noti-message">John Smith, Sarah Lee, and Mike Johnson haven't been active. Send reminders!</div>
+                    <div class="noti-time">1 hour ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="alert" onclick="handleNotiClick('alert', 'Inactive Team Member')">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-user-clock"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Inactive Team Member</div>
+                    <div class="noti-message">John Smith hasn't been active for 7 days. Send a reminder!</div>
+                    <div class="noti-time">2 days ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="alert" onclick="handleNotiClick('alert', 'Reminder Sent')">
+                <div class="noti-icon info">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Reminder Sent</div>
+                    <div class="noti-message">Reminder notification sent to inactive member Sarah Lee.</div>
+                    <div class="noti-time">2 days ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="alert" onclick="handleNotiClick('alert', 'Another Inactive Member')">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Member Became Inactive</div>
+                    <div class="noti-message">Mike Johnson is now inactive. They haven't logged in for 14 days.</div>
+                    <div class="noti-time">3 days ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Login/Logout Notifications -->
+            <div class="noti-card unread" data-type="wallet" onclick="handleNotiClick('wallet', 'Wallet Login')">
+                <div class="noti-icon success">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Wallet Login</div>
+                    <div class="noti-message">You logged into your wallet from a new device. IP: 192.168.1.xxx</div>
+                    <div class="noti-time">30 minutes ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" data-type="wallet" onclick="handleNotiClick('wallet', 'Wallet Logout')">
+                <div class="noti-icon info">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Wallet Logout</div>
+                    <div class="noti-message">You have been logged out of your wallet on all devices.</div>
+                    <div class="noti-time">2 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <div class="noti-card unread" onclick="window.location.href='loginhistory.html'">
+                <div class="noti-icon alert">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">New Device Login</div>
+                    <div class="noti-message">A new device (iPhone 14 Pro) logged into your account.</div>
+                    <div class="noti-time">5 hours ago</div>
+                </div>
+                <div class="unread-dot"></div>
+            </div>
+
+            <!-- Referral Notifications -->
+            <div class="noti-card" data-type="referral" onclick="handleNotiClick('referral', 'New Team Member')">
+                <div class="noti-icon referral">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">New Team Member</div>
+                    <div class="noti-message">Ahmed Khan joined your team using your referral link!</div>
+                    <div class="noti-time">3 days ago</div>
+                </div>
+            </div>
+
+            <div class="noti-card" data-type="referral" onclick="handleNotiClick('referral', 'Referral Bonus Earned')">
+                <div class="noti-icon referral">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Referral Bonus Earned</div>
+                    <div class="noti-message">You earned 50 OTC for referring a new member!</div>
+                    <div class="noti-time">3 days ago</div>
+                </div>
+            </div>
+
+            <!-- Reward Notifications -->
+            <div class="noti-card" data-type="reward" onclick="handleNotiClick('reward', 'Daily Reward Claimed')">
+                <div class="noti-icon reward">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Daily Reward Claimed</div>
+                    <div class="noti-message">You claimed your daily reward of 10 OTC!</div>
+                    <div class="noti-time">1 day ago</div>
+                </div>
+            </div>
+
+            <div class="noti-card" data-type="reward" onclick="handleNotiClick('reward', 'Reward Earned')">
+                <div class="noti-icon reward">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="noti-content">
+                    <div class="noti-title">Reward Earned</div>
+                    <div class="noti-message">You earned 25 OTC from mining rewards!</div>
+                    <div class="noti-time">2 days ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter notifications by type
+        function filterNoti(type, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            const cards = document.querySelectorAll('.noti-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                if (type === 'all' || card.getAttribute('data-type') === type) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Handle notification click
+        function handleNotiClick(type, title) {
+            console.log('Notification clicked:', type, title);
+            // Add your navigation logic here
+        }
+
+        // Mark all as read
+        function markAllRead() {
+            document.querySelectorAll('.unread-dot').forEach(dot => dot.style.display = 'none');
+            document.querySelectorAll('.noti-card').forEach(card => card.classList.remove('unread'));
+        }
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

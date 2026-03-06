@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite & Team | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-bottom: 100px;
+        }
+
+        .container-main {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+
+        /* Referral Box */
+        .referral-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .ref-link-box {
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px dashed var(--secondary);
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ref-text { font-size: 0.9rem; color: var(--secondary); font-weight: bold; overflow: hidden; text-overflow: ellipsis; }
+
+        .action-btns { display: flex; gap: 10px; justify-content: center; }
+        .btn-action {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-copy { background: var(--primary); color: white; }
+        .btn-share { background: var(--secondary); color: white; }
+
+        /* Referral Earnings */
+        .referral-earnings {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(34, 197, 94, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--success);
+            font-size: 0.95rem;
+        }
+        
+        .referral-earnings i { font-size: 1.2rem; }
+        .referral-earnings strong { color: #fff; }
+
+        /* Team Section */
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .team-count { background: var(--secondary); color: white; padding: 2px 12px; border-radius: 20px; font-size: 0.9rem; }
+
+        /* Scrollable Team List */
+        .team-scroll-box {
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .team-scroll-box::-webkit-scrollbar { width: 5px; }
+        .team-scroll-box::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 10px; }
+
+        .member-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
+        }
+
+        .member-card.active { border-left-color: var(--success); }
+        .member-card.inactive { border-left-color: var(--danger); }
+
+        .member-info { display: flex; align-items: center; gap: 12px; }
+        .member-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--secondary);
+        }
+        .member-info h6 { margin: 0; font-size: 0.95rem; }
+        .member-info small { color: #94a3b8; font-size: 0.8rem; }
+
+        .member-actions { display: flex; align-items: center; gap: 10px; }
+        
+        .bell-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .bell-icon:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .bell-icon.sent {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            pointer-events: none;
+        }
+        
+        .bell-icon.sent:hover {
+            transform: none;
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .activate-btn {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .activate-btn:hover {
+            background: var(--success);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--success), #16a34a);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+        }
+
+        .status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 5px; font-weight: bold; }
+        .status-active { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .status-inactive { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        /* Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #1e293b;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+        .nav-item { color: #94a3b8; text-decoration: none; text-align: center; flex: 1; transition: 0.3s; }
+        .nav-item.active { color: var(--secondary); }
+        .nav-item i { font-size: 1.4rem; display: block; }
+        .nav-item span { font-size: 0.7rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">Notification sent!</span>
+    </div>
+
+    <div class="container-main">
+        <div class="header-title">Invite Friends</div>
+
+        <div class="referral-card">
+            <p style="font-size: 0.9rem; margin-bottom: 5px;">Your Referral Link</p>
+            <div class="ref-link-box">
+                <span class="ref-text" id="refLink">https://ottercoin.com/ref?user=otter99</span>
+                <i class="fa-solid fa-link" style="color: var(--secondary);"></i>
+            </div>
+            <div class="action-btns">
+                <button class="btn-action btn-copy" onclick="copyLink()"><i class="fa-solid fa-copy"></i> Copy</button>
+                <button class="btn-action btn-share" onclick="shareLink()"><i class="fa-solid fa-share-nodes"></i> Share</button>
+            </div>
+            <div class="referral-earnings">
+                <i class="fa-solid fa-coins"></i>
+                <span>Referral Earnings: <strong>2,450 OTC</strong></span>
+            </div>
+        </div>
+
+        <div class="team-header">
+            <h5 style="margin: 0;">My Team</h5>
+            <span class="team-count">29 Members</span>
+        </div>
+
+        <div class="team-scroll-box">
+            <div class="member-card active">
+                <div class="member-info">
+                    <img src="https://ui-avatars.com/api/?name=Ahmed+Khan&background=2b6cb0&color=fff&size=100" alt="Profile" class="member-avatar">
+                    <div>
+                        <h6>Ahmed Khan</h6>
+                        <small><i class="fa-solid fa-earth-asia"></i> Pakistan</small>
+                    </div>
+                </div>
+                <span class="status-badge status-active">ACTIVE</span>
+            </div>
+
+            <div class="member-card inactive">
+                <div class="member-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Smith&background=ef4444&color=fff&size=100" alt="Profile" class="member-avatar">
+                    <div>
+                        <h6>John Smith</h6>
+                        <small><i class="fa-solid fa-earth-americas"></i> USA</small>
+                    </div>
+                </div>
+                <div class="member-actions">
+                    <button class="bell-icon" onclick="sendReminder(this, 'John Smith')" title="Send reminder notification">
+                        <i class="fa-solid fa-bell"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="member-card active">
+                <div class="member-info">
+                    <img src="https://ui-avatars.com/api/?name=Fatima+Noor&background=38b2ac&color=fff&size=100" alt="Profile" class="member-avatar">
+                    <div>
+                        <h6>Fatima Noor</h6>
+                        <small><i class="fa-solid fa-earth-asia"></i> UAE</small>
+                    </div>
+                </div>
+                <span class="status-badge status-active">ACTIVE</span>
+            </div>
+
+            <div class="member-card active">
+                <div class="member-info">
+                    <img src="https://ui-avatars.com/api/?name=Ali+Raza&background=2b6cb0&color=fff&size=100" alt="Profile" class="member-avatar">
+                    <div>
+                        <h6>Ali Raza</h6>
+                        <small><i class="fa-solid fa-earth-asia"></i> Pakistan</small>
+                    </div>
+                </div>
+                <span class="status-badge status-active">ACTIVE</span>
+            </div>
+
+            <div class="member-card inactive">
+                <div class="member-info">
+                    <img src="https://ui-avatars.com/api/?name=Sarah+Lee&background=ef4444&color=fff&size=100" alt="Profile" class="member-avatar">
+                    <div>
+                        <h6>Sarah Lee</h6>
+                        <small><i class="fa-solid fa-earth-europe"></i> UK</small>
+                    </div>
+                </div>
+                <div class="member-actions">
+                    <button class="bell-icon" onclick="sendReminder(this, 'Sarah Lee')" title="Send reminder notification">
+                        <i class="fa-solid fa-bell"></i>
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+        <a href="reward.html" class="nav-item">
+            <i class="fa-solid fa-gift"></i>
+            <span>Reward</span>
+        </a>
+        <a href="invite.html" class="nav-item active">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Invite</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i class="fa-solid fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script>
+        // Get active tab from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTab = urlParams.get('active');
+        
+        // Set active class based on URL parameter
+        if (activeTab) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (activeTab === 'invite') {
+                const inviteNav = document.querySelector('a[href="invite.html"]');
+                if (inviteNav) inviteNav.classList.add('active');
+            } else if (activeTab === 'reward') {
+                const rewardNav = document.querySelector('a[href="reward.html"]');
+                if (rewardNav) rewardNav.classList.add('active');
+            } else if (activeTab === 'profile') {
+                const profileNav = document.querySelector('a[href="profile.html"]');
+                if (profileNav) profileNav.classList.add('active');
+            } else if (activeTab === 'home') {
+                const homeNav = document.querySelector('a[href="dashboard.html"]');
+                if (homeNav) homeNav.classList.add('active');
+            }
+        }
+
+        function copyLink() {
+            const link = document.getElementById('refLink').innerText;
+            navigator.clipboard.writeText(link);
+            showToast('Referral link copied to clipboard!');
+        }
+        
+        function shareLink() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Join Otter Coin',
+                    text: 'Join my team on Otter Coin and start mining today!',
+                    url: 'https://ottercoin.com/ref?user=otter99',
+                }).then(() => showToast('Link shared successfully!'))
+                .catch((error) => console.log('Error sharing', error));
+            } else {
+                showToast('Sharing is not supported. Please copy the link.');
+            }
+        }
+        
+        // Show toast notification function
+        function showToast(message) {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Send reminder notification to inactive user
+        function sendReminder(button, userName) {
+            // Change button state to sent
+            button.classList.add('sent');
+            button.innerHTML = '<i class="fa-solid fa-check"></i>';
+            
+            // Show toast notification
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = 'Reminder sent to ' + userName + '!';
+            toast.classList.add('show');
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+            
+            // In a real app, this would send a notification to the backend
+            console.log('Reminder sent to: ' + userName);
+        }
+
+        // Add referral coins when a new member joins (simulated)
+        function addReferralCoins(amount) {
+            const walletData = JSON.parse(localStorage.getItem('otterWallet')) || {};
+            walletData.referralCoins = (parseFloat(walletData.referralCoins) || 0) + amount;
+            localStorage.setItem('otterWallet', JSON.stringify(walletData));
+            
+            // Show notification
+            alert('You earned ' + amount + ' OTC from referral bonus!');
+            
+            // Reload the page to update balance
+            location.reload();
+        }
+
+        // Activate an inactive member and earn referral coins
+        function activateMember(btn, memberName, coins) {
+            // Add referral coins
+            const walletData = JSON.parse(localStorage.getItem('otterWallet')) || {};
+            walletData.referralCoins = (parseFloat(walletData.referralCoins) || 0) + coins;
+            localStorage.setItem('otterWallet', JSON.stringify(walletData));
+            
+            // Get the member card and update its status
+            const memberCard = btn.closest('.member-card');
+            memberCard.classList.remove('inactive');
+            memberCard.classList.add('active');
+            
+            // Replace the actions div with ACTIVE badge
+            const actionsDiv = btn.parentElement;
+            actionsDiv.innerHTML = '<span class="status-badge status-active">ACTIVE</span>';
+            
+            // Show toast notification
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = memberName + ' activated! You earned ' + coins + ' OTC!';
+            toast.classList.add('show');
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

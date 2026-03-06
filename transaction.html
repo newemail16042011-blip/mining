@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #2b6cb0;
+            --primary-dark: #1e429f;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --dark-secondary: #1e293b;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-bg-hover: rgba(255, 255, 255, 0.1);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            background: var(--dark); 
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            padding-bottom: 30px;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar { 
+            padding: 20px 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: linear-gradient(180deg, rgba(43, 108, 176, 0.1) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .top-bar h6 { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .back-btn {
+            color: white;
+            font-size: 1.2rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--card-bg-hover);
+            transform: translateX(-3px);
+        }
+
+        /* Header Section */
+        .header-section {
+            padding: 30px 25px;
+            text-align: center;
+        }
+
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto 15px;
+        }
+
+        .header-section h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 25px 20px;
+        }
+
+        .filter-tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-muted);
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: transparent;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: var(--card-bg-hover);
+            color: white;
+        }
+
+        /* Transaction List */
+        .transaction-section {
+            padding: 0 25px 25px;
+        }
+
+        .transaction-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .transaction-card:hover {
+            background: var(--card-bg-hover);
+            transform: translateX(5px);
+        }
+
+        .transaction-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .transaction-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .received-icon {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .sent-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .transaction-info h6 {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .transaction-info p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .transaction-right {
+            text-align: right;
+        }
+
+        .transaction-amount {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .received-amount {
+            color: var(--success);
+        }
+
+        .sent-amount {
+            color: var(--primary);
+        }
+
+        .transaction-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Date Section */
+        .date-section {
+            padding: 15px 0 10px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Transaction Detail Modal */
+        .modal-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.9);
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 5000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .detail-card { 
+            background: var(--dark-secondary);
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .detail-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 15px;
+        }
+
+        .detail-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .detail-status {
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-align: right;
+            max-width: 200px;
+            word-break: break-all;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn-download {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download-img {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-download-img:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(43, 108, 176, 0.4);
+        }
+
+        .btn-close {
+            background: var(--card-bg);
+            color: white;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-close:hover {
+            background: var(--card-bg-hover);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .empty-state h5 {
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Spacer */
+        .spacer { height: 25px; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <a href="mainwallet.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h6 class="m-0">TRANSACTIONS</h6>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="header-icon">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+        </div>
+        <h2>All Transactions</h2>
+        <p>Your complete transaction history</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterTransactions('all', this)">All</div>
+        <div class="filter-tab" onclick="filterTransactions('received', this)">Received</div>
+        <div class="filter-tab" onclick="filterTransactions('sent', this)">Sent</div>
+    </div>
+
+    <!-- Transaction List -->
+    <div class="transaction-section" id="transactionList">
+        <!-- Transactions will be loaded dynamically from localStorage -->
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Transaction Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="detail-card" id="detailCard">
+            <div class="detail-header">
+                <div class="detail-icon" id="detailIcon">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </div>
+                <div class="detail-amount" id="detailAmount">+250 OTC</div>
+                <div class="detail-status" id="detailStatus">Received</div>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Date</span>
+                <span class="detail-value" id="detailDate">Today</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Time</span>
+                <span class="detail-value" id="detailTime">10:30 AM</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">From</span>
+                <span class="detail-value" id="detailFrom">John Doe</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Sender Wallet</span>
+                <span class="detail-value" id="detailSenderWallet">0x7a23...8f91</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">To</span>
+                <span class="detail-value" id="detailTo">Your Wallet</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Receiver Wallet</span>
+                <span class="detail-value" id="detailReceiverWallet">0x3b21...9c42</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Transaction ID</span>
+                <span class="detail-value" id="detailTxId">TXN-20260224-001</span>
+            </div>
+
+            <div class="detail-actions">
+                <button class="btn-download btn-download-img" onclick="downloadReceipt()">
+                    <i class="fa-solid fa-download"></i> Download Receipt
+                </button>
+                <button class="btn-download btn-close" onclick="closeDetailModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current filter state
+        let currentFilter = 'all';
+        let allTransactions = [];
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTransactions();
+        });
+
+        // Load transactions from localStorage
+        function loadTransactions() {
+            const container = document.getElementById('transactionList');
+            
+            // Get transactions from localStorage
+            let transactions = JSON.parse(localStorage.getItem('otcTransactions') || '[]');
+            
+            // Add sample received transactions if no transactions exist
+            if (transactions.length === 0) {
+                transactions = getSampleTransactions();
+            }
+            
+            allTransactions = transactions;
+            
+            if (transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-receipt\"></i>
+                        <h5>No Transactions Yet</h5>
+                        <p>Your transaction history will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            renderTransactions(transactions);
+        }
+
+        // Get sample transactions for demo
+        function getSampleTransactions() {
+            return [
+                {
+                    id: 'TX-001',
+                    type: 'received',
+                    amount: 250,
+                    fromName: 'John Doe',
+                    fromAddress: '0x7a23f8f9123b456c7890d1234abc567def901234',
+                    toAddress: '0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M',
+                    date: 'Today',
+                    time: '10:30 AM',
+                    txHash: '0xabc123def456789012345678901234567890abcdef123456789012345678901234',
+                    status: 'Completed'
+                },
+                {
+                    id: 'TX-002',
+                    type: 'sent',
+                    amount: 100,
+                    fromName: 'Your Wallet',
+                    fromAddress: '0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M',
+                    toAddress: '0x8f12a735b456c7890d1234abc567def9012345678',
+                    date: 'Today',
+                    time: '09:15 AM',
+                    txHash: '0xdef456abc789012345678901234567890abcdef123456789012345678901234',
+                    status: 'Completed'
+                },
+                {
+                    id: 'TX-003',
+                    type: 'received',
+                    amount: 500,
+                    fromName: 'Bob Wilson',
+                    fromAddress: '0x5a342f8123b456c7890d1234abc567def90123456',
+                    toAddress: '0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M',
+                    date: 'Yesterday',
+                    time: '02:45 PM',
+                    txHash: '0xghi789jkl012345678901234567890abcdef12345678901234567890123456',
+                    status: 'Completed'
+                },
+                {
+                    id: 'TX-004',
+                    type: 'sent',
+                    amount: 200,
+                    fromName: 'Your Wallet',
+                    fromAddress: '0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M',
+                    toAddress: '0x7c91d642f456c7890d1234abc567def9012345679',
+                    date: 'Yesterday',
+                    time: '11:30 AM',
+                    txHash: '0xmno012pqr345678901234567890abcdef1234567890123456789012345678',
+                    status: 'Completed'
+                },
+                {
+                    id: 'TX-005',
+                    type: 'received',
+                    amount: 1000,
+                    fromName: 'David Lee',
+                    fromAddress: '0x9f231a7223b456c7890d1234abc567def90123457',
+                    toAddress: '0xA8f92D3B7cE451E92D12B456f7G8H9I0J1K2L3M',
+                    date: 'Feb 22, 2026',
+                    time: '02:00 PM',
+                    txHash: '0xstu345vwx678901234567890abcdef12345678901234567890123456789012',
+                    status: 'Completed'
+                }
+            ];
+        }
+
+        // Render transactions to HTML
+        function renderTransactions(transactions) {
+            const container = document.getElementById('transactionList');
+            
+            // Group by date
+            const grouped = {};
+            transactions.forEach(tx => {
+                if (!grouped[tx.date]) {
+                    grouped[tx.date] = [];
+                }
+                grouped[tx.date].push(tx);
+            });
+            
+            let html = '';
+            const dateOrder = ['Today', 'Yesterday', 'This Week', 'Older'];
+            
+            // Sort dates
+            const sortedDates = Object.keys(grouped).sort((a, b) => {
+                const aIdx = dateOrder.indexOf(a);
+                const bIdx = dateOrder.indexOf(b);
+                if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+                if (aIdx !== -1) return -1;
+                if (bIdx !== -1) return 1;
+                return b.localeCompare(a);
+            });
+            
+            sortedDates.forEach(date => {
+                html += `<div class="date-section">${date}</div>`;
+                
+                grouped[date].forEach(tx => {
+                    const isReceived = tx.type === 'received';
+                    const iconClass = isReceived ? 'received-icon' : 'sent-icon';
+                    const icon = isReceived ? 'fa-arrow-down' : 'fa-arrow-up';
+                    const title = isReceived ? 'Received OTC' : 'Sent OTC';
+                    const counterparty = isReceived ? `From ${tx.fromName}` : `To ${tx.toName || 'Unknown'}`;
+                    const amountClass = isReceived ? 'received-amount' : 'sent-amount';
+                    const amountPrefix = isReceived ? '+' : '-';
+                    
+                    // Truncate addresses
+                    const fromAddr = tx.fromAddress ? (tx.fromAddress.substring(0, 10) + '...' + tx.fromAddress.substring(tx.fromAddress.length - 8)) : '';
+                    const toAddr = tx.toAddress ? (tx.toAddress.substring(0, 10) + '...' + tx.toAddress.substring(tx.toAddress.length - 8)) : '';
+                    
+                    html += `
+                        <div class="transaction-card" data-type="${tx.type}" 
+                            onclick="showTransactionDetail('${tx.type}', '${isReceived ? tx.fromName : (tx.toName || 'Unknown')}', 
+                            '${fromAddr}', '${toAddr}', '${tx.amount}', '${tx.time}', '${date}', '${tx.txHash}')">
+                            <div class="transaction-left">
+                                <div class="transaction-icon ${iconClass}">
+                                    <i class="fa-solid ${icon}"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <h6>${title}</h6>
+                                    <p>${counterparty}</p>
+                                </div>
+                            </div>
+                            <div class="transaction-right">
+                                <div class="transaction-amount ${amountClass}">${amountPrefix}${tx.amount} OTC</div>
+                                <div class="transaction-date">${tx.time}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Filter transactions
+        function filterTransactions(type, element) {
+            currentFilter = type;
+            
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            // Filter and render
+            let filtered = allTransactions;
+            if (type !== 'all') {
+                filtered = allTransactions.filter(tx => tx.type === type);
+            }
+            
+            renderTransactions(filtered);
+        }
+
+        // Show transaction detail modal
+        function showTransactionDetail(type, name, senderWallet, receiverWallet, amount, time, date, txHash) {
+            const modal = document.getElementById('detailModal');
+            const icon = document.getElementById('detailIcon');
+            const amountEl = document.getElementById('detailAmount');
+            const status = document.getElementById('detailStatus');
+            const fromEl = document.getElementById('detailFrom');
+            const toEl = document.getElementById('detailTo');
+
+            // Set icon and colors based on type
+            if (type === 'received') {
+                icon.className = 'detail-icon received-icon';
+                icon.innerHTML = '<i class="fa-solid fa-arrow-down"></i>';
+                amountEl.textContent = '+' + amount + ' OTC';
+                amountEl.style.color = '#10b981';
+                status.textContent = 'Received';
+                status.style.background = 'rgba(16, 185, 129, 0.2)';
+                status.style.color = '#10b981';
+                fromEl.textContent = name;
+                toEl.textContent = 'Your Wallet';
+            } else {
+                icon.className = 'detail-icon sent-icon';
+                icon.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+                amountEl.textContent = '-' + amount + ' OTC';
+                amountEl.style.color = '#2b6cb0';
+                status.textContent = 'Sent';
+                status.style.background = 'rgba(43, 108, 176, 0.2)';
+                status.style.color = '#2b6cb0';
+                fromEl.textContent = 'Your Wallet';
+                toEl.textContent = name;
+            }
+
+            document.getElementById('detailTime').textContent = time;
+            document.getElementById('detailDate').textContent = date;
+            document.getElementById('detailSenderWallet').textContent = senderWallet;
+            document.getElementById('detailReceiverWallet').textContent = receiverWallet;
+            document.getElementById('detailTxId').textContent = txHash || 'TXN-' + Date.now().toString().slice(-10);
+
+            modal.classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function downloadReceipt() {
+            const detailCard = document.getElementById('detailCard');
+            alert('Downloading receipt...');
+            closeDetailModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDetailModal();
+            }
+        });
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() { 
+            window.location.href = 'nointernet.html'; 
+        });
+        
+        // Check every 2 seconds for offline status
+        setInterval(function() { 
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html'; 
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

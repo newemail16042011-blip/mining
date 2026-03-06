@@ -1,0 +1,192 @@
+﻿g!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Phrases | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn { font-size: 1.2rem; color: white; text-decoration: none; }
+
+        .container-verify {
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .instruction-text {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Verification Questions Box */
+        .verify-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .q-item { margin-bottom: 20px; }
+        .q-label { font-size: 0.85rem; color: var(--secondary); margin-bottom: 8px; font-weight: 600; display: block; }
+        
+        .form-control {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary);
+            box-shadow: none;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .btn-create-wallet {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-create-wallet:disabled {
+            background: #4a5568;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.75rem;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="create.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <h5 class="m-0">Verify Recovery Phrases</h5>
+    </div>
+
+    <div class="container-verify">
+        <p class="instruction-text">To ensure you saved your phrases, please enter the following words from your 12-word list.</p>
+
+        <div class="verify-card">
+            <div class="q-item">
+                <span class="q-label">What was word number 3?</span>
+                <input type="text" class="form-control" id="word3" placeholder="Enter 3rd word" autocomplete="off">
+            </div>
+
+            <div class="q-item">
+                <span class="q-label">What was word number 7?</span>
+                <input type="text" class="form-control" id="word7" placeholder="Enter 7th word" autocomplete="off">
+            </div>
+
+            <div class="q-item">
+                <span class="q-label">What was word number 11?</span>
+                <input type="text" class="form-control" id="word11" placeholder="Enter 11th word" autocomplete="off">
+            </div>
+
+            <p id="errorBox" class="error-msg text-center">âŒ Words do not match your seed phrase!</p>
+        </div>
+
+        <button class="btn-create-wallet" id="createBtn" onclick="verifyAndCreate()">CREATE WALLET</button>
+    </div>
+
+    <script>
+        // Teeno sahi words (As per create.html)
+        const correctWords = {
+            w3: "silver",
+            w7: "planet",
+            w11: "vessel"
+        };
+
+        function verifyAndCreate() {
+            const input3 = document.getElementById('word3').value.trim().toLowerCase();
+            const input7 = document.getElementById('word7').value.trim().toLowerCase();
+            const input11 = document.getElementById('word11').value.trim().toLowerCase();
+            const errorBox = document.getElementById('errorBox');
+
+            if (input3 === correctWords.w3 && input7 === correctWords.w7 && input11 === correctWords.w11) {
+                errorBox.style.display = "none";
+                alert("Verification Successful! Creating your secure wallet...");
+                
+                // Save wallet data with initial coins
+                const walletData = {
+                    exists: true,
+                    created: true,
+                    minedCoins: 100.00,  // Initial mined coins bonus
+                    rewardCoins: 50.00,  // Initial reward coins bonus
+                    referralCoins: 0.00, // Will be added from referrals
+                    createdAt: new Date().toISOString()
+                };
+                localStorage.setItem('otterWallet', JSON.stringify(walletData));
+                localStorage.setItem('otterWalletReady', 'true');
+                window.location.href = 'mainwallet.html';
+            } else {
+                errorBox.style.display = "block";
+                // Shake effect for error
+                document.querySelector('.verify-card').animate([
+                    { transform: 'translateX(0px)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(0px)' }
+                ], { duration: 300 });
+            }
+        }
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selfie Verification | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--dark-light) 100%);
+        }
+
+        /* Header */
+        .header {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .header h5 {
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .step-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Camera Viewport */
+        .camera-viewport {
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .camera-viewport::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Mirror effect for selfie */
+        }
+
+        /* Oval Frame Overlay */
+        .face-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 260px;
+            height: 340px;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3000px rgba(15, 23, 42, 0.75);
+            pointer-events: none;
+            transition: all 0.5s ease;
+            z-index: 2;
+        }
+
+        .face-overlay::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 120px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .face-overlay.success { 
+            border-color: var(--success); 
+            box-shadow: 0 0 0 3000px rgba(34, 197, 94, 0.15), 0 0 30px rgba(34, 197, 94, 0.5);
+        }
+
+        .face-overlay.error {
+            border-color: var(--danger);
+            animation: pulse-error 1s infinite;
+        }
+
+        @keyframes pulse-error {
+            0%, 100% { box-shadow: 0 0 0 3000px rgba(239, 68, 68, 0.1); }
+            50% { box-shadow: 0 0 0 3000px rgba(239, 68, 68, 0.2); }
+        }
+
+        /* Instructions */
+        .instruction-box {
+            position: absolute;
+            top: 20px;
+            width: 90%;
+            max-width: 350px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .main-instruction {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .liveness-check {
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .liveness-check i {
+            font-size: 1.3rem;
+        }
+
+        .liveness-check.pending {
+            color: var(--warning);
+        }
+
+        .liveness-check.success {
+            color: var(--success);
+        }
+
+        .liveness-check.error {
+            color: var(--danger);
+        }
+
+        /* Progress dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: var(--secondary);
+            transform: scale(1.3);
+        }
+
+        .progress-dot.completed {
+            background: var(--success);
+        }
+
+        /* Controls */
+        .camera-controls {
+            padding: 25px;
+            background: var(--dark-light);
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-capture {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 6px solid #e2e8f0;
+            border-radius: 50%;
+            display: none; /* Initially hidden until liveness check */
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .btn-capture::before {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border: 2px solid rgba(56, 178, 172, 0.3);
+            border-radius: 50%;
+        }
+
+        .btn-capture:hover {
+            transform: scale(1.1);
+            border-color: var(--secondary);
+        }
+
+        .btn-capture:active {
+            transform: scale(0.95);
+        }
+
+        .wait-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 15px;
+        }
+
+        .wait-text i {
+            color: var(--secondary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Tips */
+        .tips {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .tip i {
+            color: var(--secondary);
+        }
+
+        /* Preview Screen */
+        #previewContainer {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background: var(--dark);
+            display: none;
+            flex-direction: column;
+            z-index: 3000;
+        }
+
+        .preview-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .preview-header h5 {
+            margin: 0;
+            color: white;
+        }
+
+        #previewImg { 
+            width: 100%; 
+            flex-grow: 1; 
+            object-fit: contain; 
+            background: #000;
+        }
+
+        .preview-btns {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            background: var(--dark-light);
+        }
+
+        .btn-retake {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            flex: 1;
+            transition: all 0.3s;
+        }
+
+        .btn-retake:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--success), var(--secondary));
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            flex: 1;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(34, 197, 94, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="kyc.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <h5><i class="fa-solid fa-camera-retro me-2"></i>Face Verification</h5>
+        <span class="step-badge">STEP 3/3</span>
+    </div>
+
+    <div class="camera-viewport">
+        <div class="instruction-box">
+            <div class="main-instruction" id="mainInstruction">Place your face inside the frame</div>
+            <div class="liveness-check pending" id="livenessText">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>Checking Environment...</span>
+            </div>
+            <div class="progress-dots">
+                <div class="progress-dot" id="dot1"></div>
+                <div class="progress-dot" id="dot2"></div>
+                <div class="progress-dot" id="dot3"></div>
+            </div>
+        </div>
+
+        <video id="video" autoplay playsinline></video>
+        <div class="face-overlay" id="ovalFrame"></div>
+    </div>
+
+    <div class="camera-controls">
+        <button class="btn-capture" id="captureBtn" onclick="takeSelfie()"></button>
+        <p class="wait-text" id="waitText">
+            <i class="fa-solid fa-circle-notch fa-spin me-2"></i>
+            Wait for verification...
+        </p>
+        <div class="tips">
+            <div class="tip"><i class="fa-solid fa-lightbulb"></i> Good lighting</div>
+            <div class="tip"><i class="fa-solid fa-user"></i> Face center</div>
+            <div class="tip"><i class="fa-solid fa-glasses"></i> Remove glasses</div>
+        </div>
+    </div>
+
+    <div id="previewContainer">
+        <div class="preview-header">
+            <button class="back-btn" onclick="closePreview()"><i class="fa-solid fa-xmark"></i></button>
+            <h5>Preview Selfie</h5>
+        </div>
+        <img src="" id="previewImg">
+        <div class="preview-btns">
+            <button class="btn-retake" onclick="retake()">
+                <i class="fa-solid fa-rotate-left me-2"></i>RETAKE
+            </button>
+            <button class="btn-confirm" onclick="confirmSelfie()">
+                <i class="fa-solid fa-check me-2"></i>CONFIRM & UPLOAD
+            </button>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const livenessText = document.getElementById('livenessText');
+        const mainInstruction = document.getElementById('mainInstruction');
+        const ovalFrame = document.getElementById('ovalFrame');
+        const captureBtn = document.getElementById('captureBtn');
+        const waitText = document.getElementById('waitText');
+        const dot1 = document.getElementById('dot1');
+        const dot2 = document.getElementById('dot2');
+        const dot3 = document.getElementById('dot3');
+
+        let isVerified = false;
+
+        // 1. Open Front Camera
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } } 
+                });
+                video.srcObject = stream;
+                simulateLiveness();
+            } catch (err) {
+                alert("Camera access denied! Please allow camera permission.");
+                livenessText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Camera Error</span>';
+                livenessText.classList.remove('pending');
+                livenessText.classList.add('error');
+                ovalFrame.classList.add('error');
+            }
+        }
+
+        // 2. Simulate Liveness Check (Multi-step verification)
+        function simulateLiveness() {
+            // Step 1: Environment check
+            setTimeout(() => {
+                livenessText.innerHTML = '<i class="fa-solid fa-eye"></i><span>Detecting Face...</span>';
+                dot1.classList.add('active');
+            }, 1500);
+
+            // Step 2: Position check
+            setTimeout(() => {
+                mainInstruction.textContent = "Center your face in the oval";
+                livenessText.innerHTML = '<i class="fa-solid fa-arrows-up-down-left-right"></i><span>Adjust Position...</span>';
+                dot1.classList.add('completed');
+                dot2.classList.add('active');
+            }, 3000);
+
+            // Step 3: Blink detection
+            setTimeout(() => {
+                mainInstruction.textContent = "Blink your eyes slowly";
+                livenessText.innerHTML = '<i class="fa-solid fa-eye"></i><span>Blink Detection...</span>';
+                dot2.classList.add('completed');
+                dot3.classList.add('active');
+            }, 5000);
+
+            // Step 4: Smile
+            setTimeout(() => {
+                mainInstruction.textContent = "Smile slightly";
+                livenessText.innerHTML = '<i class="fa-solid fa-face-smile"></i><span>Smile Detection...</span>';
+            }, 7000);
+
+            // Complete
+            setTimeout(() => {
+                mainInstruction.textContent = "Perfect! You're all set";
+                livenessText.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Verification Successful</span>';
+                livenessText.classList.remove('pending');
+                livenessText.classList.add('success');
+                dot3.classList.add('completed');
+                ovalFrame.classList.add('success');
+                captureBtn.style.display = "inline-block";
+                waitText.style.display = "none";
+                isVerified = true;
+            }, 9000);
+        }
+
+        // 3. Take Photo
+        function takeSelfie() {
+            if (!isVerified) {
+                alert("Please wait for verification to complete!");
+                return;
+            }
+
+            const canvas = document.getElementById('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Mirror flip for canvas to match preview
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0);
+
+            document.getElementById('previewImg').src = canvas.toDataURL('image/png');
+            document.getElementById('previewContainer').style.display = 'flex';
+        }
+
+        // 4. Close Preview
+        function closePreview() {
+            document.getElementById('previewContainer').style.display = 'none';
+        }
+
+        // 5. Retake - Restart camera for new selfie
+        function retake() {
+            document.getElementById('previewContainer').style.display = 'none';
+            
+            // Stop current stream
+            const stream = video.srcObject;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            // Reset verification state
+            isVerified = false;
+            captureBtn.style.display = 'none';
+            waitText.style.display = 'block';
+            
+            // Reset UI elements
+            livenessText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Checking Environment...</span>';
+            livenessText.classList.remove('success', 'error');
+            livenessText.classList.add('pending');
+            mainInstruction.textContent = 'Place your face inside the frame';
+            ovalFrame.classList.remove('success', 'error');
+            
+            // Reset progress dots
+            dot1.classList.remove('active', 'completed');
+            dot2.classList.remove('active', 'completed');
+            dot3.classList.remove('active', 'completed');
+            
+            // Restart camera
+            startCamera();
+        }
+
+        // 6. Confirm and Back to KYC
+        function confirmSelfie() {
+            localStorage.setItem('selfieStatus', 'completed');
+            
+            // Show loading
+            const btn = document.querySelector('.btn-confirm');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+            
+            setTimeout(() => {
+                alert("Selfie uploaded successfully!");
+                window.location.href = 'kyc.html';
+            }, 1000);
+        }
+
+        window.onload = startCamera;
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

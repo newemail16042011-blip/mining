@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Frozen | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        body { 
+            background-color: var(--dark); 
+            color: var(--light) !important; 
+            font-family: 'Poppins', sans-serif; 
+            min-height: 100vh;
+        }
+
+        .top-nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px; position: sticky; top: 0; z-index: 1000;
+            background: rgba(11, 15, 26, 0.9); backdrop-filter: blur(10px);
+        }
+        .nav-icon { font-size: 1.4rem; cursor: pointer; color: var(--light); transition: 0.3s; }
+        .nav-icon:hover { opacity: 0.7; }
+
+        .freeze-container {
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .freeze-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--info), #1d4ed8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .freeze-icon i {
+            font-size: 2.8rem;
+            color: white;
+        }
+
+        .freeze-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--light);
+        }
+
+        .freeze-subtitle {
+            color: var(--info);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .status-banner {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(29, 78, 216, 0.2));
+            border: 1px solid var(--info);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-banner h4 {
+            color: var(--info);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .status-banner p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .balance-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .balance-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .balance-amount span {
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .frozen-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--info);
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: var(--info);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 15px;
+        }
+
+        .restrictions-list {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .restrictions-list h5 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .restriction-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .restriction-item:last-child {
+            border-bottom: none;
+        }
+
+        .restriction-item i {
+            color: var(--danger);
+            width: 20px;
+        }
+
+        .allowed-list {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .allowed-list h5 {
+            color: #22c55e;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .allowed-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .allowed-item:last-child {
+            border-bottom: none;
+        }
+
+        .allowed-item i {
+            color: #22c55e;
+            width: 20px;
+        }
+
+        .unfreeze-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .unfreeze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
+        }
+
+        .contact-support {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .contact-support a {
+            color: var(--info);
+            text-decoration: none;
+        }
+
+        .contact-support a:hover {
+            text-decoration: underline;
+        }
+
+        .freeze-timer {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .freeze-timer p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .timer-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <div style="font-weight: 600; font-size: 1.1rem;">Wallet Status</div>
+    </nav>
+
+    <div class="freeze-container">
+        <div class="freeze-icon">
+            <i class="fas fa-snowflake"></i>
+        </div>
+        
+        <h1 class="freeze-title">Wallet Frozen</h1>
+        <p class="freeze-subtitle">Temporary Trading Suspension</p>
+        
+        <div class="status-banner">
+            <h4><i class="fas fa-exclamation-triangle"></i> Wallet Frozen</h4>
+            <p>Your wallet has been frozen because you scammed someone. This action was taken by the administrator.</p>
+        </div>
+        
+        <div class="balance-card">
+            <div class="balance-label">Your Balance (Preserved)</div>
+            <div class="balance-amount">1,250.00 <span>OTC</span></div>
+            <div class="frozen-badge">
+                <i class="fas fa-lock"></i> FROZEN
+            </div>
+        </div>
+        
+        <div class="restrictions-list">
+            <h5><i class="fas fa-times-circle"></i> Temporarily Disabled</h5>
+            <div class="restriction-item">
+                <i class="fas fa-paper-plane"></i> Send OTC Tokens
+            </div>
+            <div class="restriction-item">
+                <i class="fas fa-exchange-alt"></i> Token Swap
+            </div>
+            <div class="restriction-item">
+                <i class="fas fa-shopping-cart"></i> Purchase OTC
+            </div>
+            <div class="restriction-item">
+                <i class="fas fa-minus-circle"></i> Withdraw to External Wallet
+            </div>
+        </div>
+        
+        <div class="allowed-list">
+            <h5><i class="fas fa-check-circle"></i> Still Available</h5>
+            <div class="allowed-item">
+                <i class="fas fa-eye"></i> View Balance & History
+            </div>
+            <div class="allowed-item">
+                <i class="fas fa-qrcode"></i> Receive OTC Tokens
+            </div>
+            <div class="allowed-item">
+                <i class="fas fa-file-alt"></i> View Transaction History
+            </div>
+            <div class="allowed-item">
+                <i class="fas fa-user"></i> Profile Settings
+            </div>
+        </div>
+        
+        <p class="contact-support">
+            Contact <a href="mailto:support@ottercoin.com">support@ottercoin.com</a>
+        </p>
+    </div>
+
+    <script>
+        function goBack() {
+            window.location.href = 'wallet.html';
+        }
+    </script>
+</body>
+</html>

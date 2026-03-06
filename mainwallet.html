@@ -1,0 +1,389 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otter Coin Wallet | Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body { 
+            background-color: var(--dark); 
+            color: var(--light) !important; 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; padding-bottom: 30px;
+        }
+
+        /* ðŸ§± Header Navigation */
+        .top-nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px; position: sticky; top: 0; z-index: 1000;
+            background: rgba(11, 15, 26, 0.9); backdrop-filter: blur(10px);
+        }
+        .nav-icon { font-size: 1.4rem; cursor: pointer; color: var(--light); transition: 0.3s; }
+        .nav-icon:hover { opacity: 0.7; }
+
+        /* ðŸ’° Balance Section */
+        .balance-card { text-align: center; padding: 25px 0; }
+        .total-balance { font-size: 2.8rem; font-weight: 700; margin-bottom: 0; color: var(--light); }
+        .usd-balance { font-size: 1.1rem; opacity: 0.8; color: var(--light); }
+
+        /* ðŸ”˜ Action Buttons */
+        .btn-container { display: flex; gap: 15px; padding: 0 20px; margin-bottom: 30px; }
+        .action-btn { 
+            flex: 1; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px; border-radius: 20px; color: var(--light);
+            text-decoration: none; display: flex; align-items: center; justify-content: center;
+            gap: 10px; font-weight: 600; transition: 0.3s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+        /* ðŸ“ˆ Graph Section */
+        .chart-section { background: var(--card-bg); margin: 0 20px 30px; padding: 20px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); }
+        .chart-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { background: transparent; border: none; color: #64748b; font-size: 0.75rem; font-weight: 600; padding: 5px 12px; border-radius: 8px; }
+        .tab-btn.active { background: var(--secondary); color: #000; }
+
+        /* ðŸ§¾ Transaction History */
+        .history-header { padding: 0 20px; margin-bottom: 15px; }
+        .search-bar { 
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 12px 15px; display: flex; align-items: center; margin-bottom: 15px;
+        }
+        .search-bar input { background: transparent; border: none; color: white; width: 100%; outline: none; margin-left: 10px; font-size: 0.85rem; }
+        
+        .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
+        .filter-chip { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 12px; font-size: 0.75rem; white-space: nowrap; cursor: pointer; }
+
+        .tx-item { 
+            background: var(--card-bg); margin: 0 20px 12px; padding: 16px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.02); transition: 0.3s;
+        }
+        .tx-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .tx-hash { font-family: monospace; font-size: 0.7rem; opacity: 0.5; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 6px; display: block; margin-top: 8px; }
+
+        /* ðŸšª Logout Modal */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; z-index: 2000; 
+        }
+        .confirm-box { background: #151A26; width: 85%; max-width: 320px; padding: 30px; border-radius: 25px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        
+        /* Dropdown Menu */
+        .dropdown-container { position: relative; }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 40px;
+            background: #151A26;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            min-width: 150px;
+            z-index: 1000;
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a {
+            display: block;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .dropdown-content a:hover { background: rgba(255,255,255,0.1); }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <div class="top-nav">
+        <div class="d-flex align-items-center gap-3">
+            <i class="fa-solid fa-arrow-left nav-icon" onclick="location.href='profile.html'"></i>
+        </div>
+        <span class="fw-bold" style="color: var(--light);">Otter Coin Wallet</span>
+        <div class="dropdown-container">
+            <i class="fa-solid fa-gear nav-icon" onclick="toggleDropdown()"></i>
+            <div class="dropdown-content" id="settingsDropdown">
+                <a href="setting.html"><i class="fa-solid fa-sliders me-2"></i>Settings</a>
+                <a href="#" onclick="showLogout(true)"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="balance-card">
+        <p class="small opacity-50 mb-1">TOTAL BALANCE</p>
+        <h1 class="total-balance" id="totalBalance">90.89 OTC</h1>
+        <div class="usd-balance"> 70.8 USDT</div>
+    </div>
+
+    <div class="btn-container">
+        <a href="send.html" class="action-btn">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i> SEND
+        </a>
+        <a href="receive.html" class="action-btn">
+            <i class="fa-solid fa-arrow-down-to-bracket"></i> RECEIVE
+        </a>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-tabs">
+            <button class="tab-btn active" onclick="switchGraph('7D')">7D</button>
+            <button class="tab-btn" onclick="switchGraph('1M')">1M</button>
+            <button class="tab-btn" onclick="switchGraph('3M')">3M</button>
+            <button class="tab-btn" onclick="switchGraph('1Y')">1Y</button>
+        </div>
+        <canvas id="walletGraph" width="350" height="150"></canvas>
+        <div style="display: flex; justify-content: space-between; margin-top: 15px; padding: 0 10px;">
+            <div style="text-align: center;">
+                <div class="small opacity-50">High</div>
+                <div class="fw-bold" id="graphHigh" style="color: var(--secondary);">0.00</div>
+            </div>
+            <div style="text-align: center;">
+                <div class="small opacity-50">Low</div>
+                <div class="fw-bold" id="graphLow" style="color: var(--danger);">0.00</div>
+            </div>
+            <div style="text-align: center;">
+                <div class="small opacity-50">Change</div>
+                <div class="fw-bold" id="graphChange" style="color: var(--success);">+0.00%</div>
+            </div>
+        </div>
+    </div>
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+
+    <!-- Transaction History Link -->
+    <div style="padding: 0 20px; margin-bottom: 15px;">
+        <a href="transaction.html" style="display: flex; align-items: center; justify-content: space-between; color: white; text-decoration: none; padding: 15px; background: var(--card-bg); border-radius: 15px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="d-flex align-items-center gap-3">
+                <div class="tx-icon bg-info bg-opacity-10 text-info"><i class="fa-solid fa-list"></i></div>
+                <div>
+                    <div class="fw-bold small">All Transactions</div>
+                    <div class="small opacity-50" style="font-size: 0.65rem;">View complete history</div>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right opacity-50"></i>
+        </a>
+    </div>
+    
+    <div class="modal-overlay" id="logoutModal">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass opacity-50"></i>
+            <input type="text" id="txSearch" placeholder="Search by wallet address..." onkeyup="filterAddress()">
+        </div>
+        <div class="filter-row">
+            <div class="filter-chip" onclick="filterType('all')">All</div>
+            <div class="filter-chip" onclick="filterType('sent')">Sent</div>
+            <div class="filter-chip" onclick="filterType('received')">Received</div>
+            <div class="filter-chip" onclick="filterType('mining')">Mining</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="walletTxModal">
+        <div class="tx-item" data-type="sent" data-addr="0xA8f2d92D124567bCc4e819b1011867c2d1">
+            <div class="d-flex justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="tx-icon bg-danger bg-opacity-10 text-danger"><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
+                    <div>
+                        <div class="fw-bold small">Sent OTC</div>
+                        <div class="small opacity-50" style="font-size: 0.65rem;">Jan 03, 2026 â€¢ 04:10 PM</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-danger">-10.00 OTC</div>
+                    <div class="small text-success" style="font-size: 0.6rem;">Completed</div>
+                </div>
+            </div>
+            <code class="tx-hash">To: 0xA8f2...c2d1 | Hash: 88xf...221e</code>
+        </div>
+
+        <div class="tx-item" data-type="received" data-addr="0x71C7656EC7ab88b098defB751B7401B5f6d8976F">
+            <div class="d-flex justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="tx-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i></div>
+                    <div>
+                        <div class="fw-bold small">Received OTC</div>
+                        <div class="small opacity-50" style="font-size: 0.65rem;">Jan 02, 2026 â€¢ 11:45 AM</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-success">+45.00 OTC</div>
+                    <div class="small text-success" style="font-size: 0.6rem;">Completed</div>
+                </div>
+            </div>
+            <code class="tx-hash">From: 0x71C7...976F | Hash: 112a...998b</code>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="logoutConfirmModal">
+        <div class="confirm-box">
+            <i class="fa-solid fa-circle-question text-warning fs-1 mb-3"></i>
+            <h5 class="fw-bold">Logout?</h5>
+            <p class="small opacity-70 mb-4">Are you sure you want to log out of your session?</p>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-light flex-grow-1 border-0" onclick="showLogout(false)">No</button>
+                <button class="btn btn-danger flex-grow-1 rounded-4" onclick="logoutFromWallet()">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            document.getElementById('settingsDropdown').classList.toggle('show');
+        }
+        
+        document.addEventListener('click', function(event) {
+            const dropdown = document.querySelector('.dropdown-container');
+            if (dropdown && !dropdown.contains(event.target)) {
+                document.getElementById('settingsDropdown').classList.remove('show');
+            }
+        });
+        
+        localStorage.setItem('otterWalletReady', 'true');
+        
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Detect offline and redirect to nointernet.html
+        async function checkNet() {
+            try {
+                await fetch('data:text/plain;base64,SGVsbG8=', {method: 'HEAD', cache: 'no-store'});
+            } catch(e) {
+                window.location.href = 'nointernet.html';
+            }
+        }
+        setInterval(checkNet, 1500);
+        window.addEventListener('offline', function() { window.location.href = 'nointernet.html'; });
+
+        // ðŸ“Š GRAPH LOGIC
+        const ctx = document.getElementById('walletGraph').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+        gradient.addColorStop(0, 'rgba(14, 203, 129, 0.2)');
+        gradient.addColorStop(1, 'rgba(14, 203, 129, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    data: [50, 45, 60, 55, 80, 75, 90.89],
+                    borderColor: '#0ecb81',
+                    borderWidth: 2,
+                    fill: true,
+                    backgroundColor: gradient,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+
+        // ðŸ” SEARCH LOGIC
+        function filterAddress() {
+            let input = document.getElementById('txSearch').value.toLowerCase();
+            let items = document.getElementsByClassName('tx-item');
+            for (let item of items) {
+                let addr = item.getAttribute('data-addr').toLowerCase();
+                item.style.display = addr.includes(input) ? "" : "none";
+            }
+        }
+
+        // ðŸšª MODAL LOGIC
+        function showLogout(visible) {
+            document.getElementById('logoutConfirmModal').style.display = visible ? 'flex' : 'none';
+        }
+
+        function logoutFromWallet() {
+            localStorage.removeItem('otterWalletReady');
+            // Clear wallet data but keep coins for dashboard display
+            const walletData = JSON.parse(localStorage.getItem('otterWallet')) || {};
+            walletData.exists = false;
+            walletData.loggedOut = true;
+            localStorage.setItem('otterWallet', JSON.stringify(walletData));
+            showNotification('Logged out successfully!', 'success');
+            setTimeout(() => {
+                location.href = 'dashboard.html';
+            }, 1000);
+        }
+        
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

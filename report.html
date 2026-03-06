@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body { background: var(--dark); color: white; font-family: 'Segoe UI', sans-serif; padding-bottom: 50px; overflow-x: hidden; }
+
+        /* 🧱 Header */
+        .header { padding: 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); position: relative; }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .history-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: white; text-decoration: none; font-size: 1.1rem; padding: 8px 15px; background: rgba(255,255,255,0.1); border-radius: 10px; transition: 0.3s; }
+        .history-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .container-report { padding: 20px; max-width: 600px; margin: 0 auto; }
+
+        /* 📋 Form Styling */
+        .section-card { background: var(--card-bg); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px; display: none; }
+        .visible { display: block !important; animation: fadeIn 0.4s ease; }
+
+        .label-sm { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; display: block; font-weight: 600; text-transform: uppercase; }
+
+        .input-box { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; color: white; width: 100%; margin-bottom: 15px; outline: none; }
+        .input-box:focus { border-color: var(--secondary); }
+        .input-box.error { border-color: var(--danger) !important; animation: shake 0.4s ease; }
+        .error-message { color: var(--danger); font-size: 0.75rem; margin-top: -12px; margin-bottom: 12px; display: none; }
+        .input-box.error + .error-message { display: block; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        /* 🎨 Dropdown Options Black Color */
+        select.input-box option { background-color: #000000 !important; color: #ffffff !important; }
+
+        /* 📎 Evidence Upload */
+        .upload-area { border: 2px dashed rgba(255,255,255,0.1); padding: 25px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .upload-area:hover { border-color: var(--secondary); background: rgba(255,255,255,0.02); }
+
+        /* 🔘 Buttons */
+        .btn-submit { background: linear-gradient(to right, var(--primary), var(--secondary)); border: none; padding: 16px; border-radius: 15px; width: 100%; color: white; font-weight: 700; opacity: 0; visibility: hidden; margin-top: 20px; transition: 0.3s; }
+        .btn-submit.active { opacity: 1; visibility: visible; }
+
+        /* 📊 Success State */
+        #successView { display: none; text-align: center; padding: 40px 10px; }
+        .status-pill { background: rgba(245, 158, 11, 0.1); color: var(--warning); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; display: inline-block; }
+
+        /* 📝 Notice Alert */
+        .notice-alert { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(to right, var(--primary), var(--secondary)); color: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.3); z-index: 1000; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .notice-alert.show { opacity: 1; visibility: visible; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <div class="notice-alert" id="noticeAlert">
+        <i class="fa-solid fa-check-circle me-2"></i>
+        <span id="noticeText">Report submitted successfully!</span>
+    </div>
+
+    <div class="header">
+        <a href="profile.html"><i class="fa-solid fa-arrow-left"></i></a>
+        <div>
+            <h5 class="m-0">Report an Issue</h5>
+            <p class="small m-0" style="color: white;">Dynamic Reporting System</p>
+        </div>
+        <a href="history.html" class="history-btn">
+            <i class="fa-solid fa-clock-rotate-left"></i> History
+        </a>
+    </div>
+
+    <div class="container-report">
+        <label class="label-sm">Select Issue Type</label>
+        <select class="input-box" id="mainType" onchange="handleUI()">
+            <option value="">Choose an option...</option>
+            <option value="fraud">Fraud / Scam</option>
+            <option value="fake">Fake User</option>
+            <option value="wallet">Wallet Problem</option>
+            <option value="tx">Transaction Issue</option>
+            <option value="mining">Mining Issue</option>
+            <option value="kyc">KYC Issue</option>
+            <option value="bug">App Bug / Error</option>
+            <option value="other">Other</option>
+        </select>
+
+        <form id="reportForm">
+            <div id="sec-user-info" class="section-card">
+                <label class="label-sm">Reported User Detail <span class="text-danger">*</span></label>
+                <input type="text" class="input-box required-field" id="userDetail" placeholder="Username, Email or Wallet Address">
+                <span class="error-message">This field is required</span>
+                <div class="form-check small text-muted mb-3">
+                    <input class="form-check-input" type="checkbox" id="noDetail" onchange="toggleUserDetail()">
+                    <label class="form-check-label" for="noDetail">I don’t know user details</label>
+                </div>
+            </div>
+
+            <div id="sec-tx-info" class="section-card">
+                <label class="label-sm">Transaction Details <span class="text-danger">*</span></label>
+                <input type="text" class="input-box required-field" id="txId" placeholder="Transaction ID (Hash)">
+                <span class="error-message">Transaction ID is required</span>
+                <input type="number" class="input-box required-field" id="txAmount" placeholder="Amount (OTC)">
+                <span class="error-message">Amount is required</span>
+            </div>
+
+            <div id="sec-bug-info" class="section-card">
+                <label class="label-sm">Technical Detail <span class="text-danger">*</span></label>
+                <select class="input-box required-field" id="techDetail">
+                    <option value="">Select an option...</option>
+                    <option>Mining not starting</option>
+                    <option>App Crashing</option>
+                    <option>Rewards not added</option>
+                </select>
+                <span class="error-message">Please select an option</span>
+            </div>
+
+            <div id="sec-common" class="section-card">
+                <label class="label-sm">Subject <span class="text-danger">*</span></label>
+                <input type="text" class="input-box required-field" id="subject" placeholder="Short title of issue">
+                <span class="error-message">Subject is required</span>
+
+                <label class="label-sm">Detailed Description <span class="text-danger">*</span></label>
+                <textarea class="input-box required-field" id="desc" rows="5" placeholder="Explain everything here..." oninput="checkValidation()"></textarea>
+                <span class="error-message">Description is required (minimum 15 characters)</span>
+
+                <label class="label-sm">Evidence (Upload proof)</label>
+                <div class="upload-area" onclick="document.getElementById('fileInp').click()">
+                    <i class="fa-solid fa-file-invoice fs-2 text-secondary mb-2"></i>
+                    <p class="small m-0">Click to upload Screenshots (Max 5)</p>
+                </div>
+                <input type="file" id="fileInp" multiple hidden onchange="handleFiles(this.files)">
+                <div id="fileList" class="mt-2 small text-info"></div>
+            </div>
+
+            <div class="p-2 mb-3" style="background: rgba(239, 68, 68, 0.05); border-radius: 10px;">
+                <p style="font-size: 0.7rem; color: var(--danger); margin: 0;">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    Repeated false reports may result in account restriction.
+                </p>
+            </div>
+
+            <button type="button" class="btn-submit" id="submitBtn" onclick="submitReport()">Submit Report</button>
+        </form>
+
+        <div id="successView">
+            <i class="fa-solid fa-circle-check text-success mb-3" style="font-size: 4.5rem;"></i>
+            <h3>Submitted!</h3>
+            <p class="text-muted small">Your report has been submitted. Our team will review it.</p>
+            <div class="status-pill mb-4">Status: Pending Review</div>
+            
+            <div class="text-start p-3 mb-4" style="background: rgba(255,255,255,0.03); border-radius: 15px; border: 1px solid rgba(255,255,255,0.05);">
+                <div class="d-flex justify-content-between small opacity-75 mb-2">
+                    <span>Report ID: #OTC-2024</span>
+                    <span>Just Now</span>
+                </div>
+                <div class="small fw-bold" id="finalType">Type: N/A</div>
+            </div>
+
+            <button class="btn btn-outline-light w-100" onclick="location.href='profile.html'">Back to Profile</button>
+        </div>
+    </div>
+
+    <script>
+        // Check if accounts are frozen or maintenance mode is on
+        (function() {
+            const isGlobalFrozen = localStorage.getItem('globalFreeze') === 'true';
+            if (isGlobalFrozen) {
+                window.location.href = 'freeze.html';
+            }
+            
+            // Check if maintenance mode is on
+            const isMaintenance = localStorage.getItem('userMaintenance') === 'true';
+            if (isMaintenance) {
+                window.location.href = 'maintenance.html';
+            }
+        })();
+        
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 1. Logic: UI Switching
+        function handleUI() {
+            const type = document.getElementById('mainType').value;
+            // Clear all sections first
+            document.querySelectorAll('.section-card').forEach(sec => sec.classList.remove('visible'));
+            
+            if(type === "") return;
+
+            // Show common description area
+            document.getElementById('sec-common').classList.add('visible');
+
+            // Conditional logic for specific cards
+            if(type === 'fraud' || type === 'fake') {
+                document.getElementById('sec-user-info').classList.add('visible');
+            }
+            if(type === 'tx' || type === 'wallet') {
+                document.getElementById('sec-tx-info').classList.add('visible');
+            }
+            if(type === 'mining' || type === 'bug') {
+                document.getElementById('sec-bug-info').classList.add('visible');
+            }
+            
+            checkValidation();
+        }
+
+        // 2. Logic: Form Validation
+        function checkValidation() {
+            const type = document.getElementById('mainType').value;
+            const desc = document.getElementById('desc').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const btn = document.getElementById('submitBtn');
+
+            if(type !== "" && desc.length > 15 && subject !== "") {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+
+        // 2.1 Toggle User Detail Field
+        function toggleUserDetail() {
+            const userDetail = document.getElementById('userDetail');
+            const noDetail = document.getElementById('noDetail');
+            if(noDetail.checked) {
+                userDetail.value = "";
+                userDetail.disabled = true;
+                userDetail.classList.remove('error');
+            } else {
+                userDetail.disabled = false;
+            }
+            checkAllFields();
+        }
+
+        // 2.2 Check all required fields for submission
+        function checkAllFields() {
+            const type = document.getElementById('mainType').value;
+            const subject = document.getElementById('subject').value.trim();
+            const desc = document.getElementById('desc').value.trim();
+            let isValid = true;
+
+            // Check common required fields
+            if(!subject) isValid = false;
+            if(desc.length < 15) isValid = false;
+
+            // Check type-specific required fields
+            if(type === 'fraud' || type === 'fake') {
+                const userDetail = document.getElementById('userDetail');
+                const noDetail = document.getElementById('noDetail');
+                if(!noDetail.checked && !userDetail.value.trim()) isValid = false;
+            }
+            if(type === 'tx' || type === 'wallet') {
+                const txId = document.getElementById('txId').value.trim();
+                const txAmount = document.getElementById('txAmount').value.trim();
+                if(!txId || !txAmount) isValid = false;
+            }
+            if(type === 'mining' || type === 'bug') {
+                const techDetail = document.getElementById('techDetail').value;
+                if(!techDetail) isValid = false;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            if(type !== "" && isValid) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+
+        // 3. Validate and highlight empty required fields
+        function validateAndSubmit() {
+            let hasError = false;
+            const type = document.getElementById('mainType').value;
+
+            // Clear previous errors
+            document.querySelectorAll('.input-box').forEach(input => {
+                input.classList.remove('error');
+            });
+
+            // Validate common fields
+            const subject = document.getElementById('subject');
+            const desc = document.getElementById('desc');
+
+            if(!subject.value.trim()) {
+                subject.classList.add('error');
+                hasError = true;
+            }
+            if(desc.value.trim().length < 15) {
+                desc.classList.add('error');
+                hasError = true;
+            }
+
+            // Validate type-specific fields
+            if(type === 'fraud' || type === 'fake') {
+                const userDetail = document.getElementById('userDetail');
+                const noDetail = document.getElementById('noDetail');
+                if(!noDetail.checked && !userDetail.value.trim()) {
+                    userDetail.classList.add('error');
+                    hasError = true;
+                }
+            }
+            if(type === 'tx' || type === 'wallet') {
+                const txId = document.getElementById('txId');
+                const txAmount = document.getElementById('txAmount');
+                if(!txId.value.trim()) {
+                    txId.classList.add('error');
+                    hasError = true;
+                }
+                if(!txAmount.value.trim()) {
+                    txAmount.classList.add('error');
+                    hasError = true;
+                }
+            }
+            if(type === 'mining' || type === 'bug') {
+                const techDetail = document.getElementById('techDetail');
+                if(!techDetail.value) {
+                    techDetail.classList.add('error');
+                    hasError = true;
+                }
+            }
+
+            if(hasError) {
+                return false;
+            }
+            return true;
+        }
+
+        // Add input listeners for real-time validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const subject = document.getElementById('subject');
+            const desc = document.getElementById('desc');
+            const txId = document.getElementById('txId');
+            const txAmount = document.getElementById('txAmount');
+            const techDetail = document.getElementById('techDetail');
+            const userDetail = document.getElementById('userDetail');
+
+            if(subject) subject.addEventListener('input', checkAllFields);
+            if(desc) desc.addEventListener('input', checkAllFields);
+            if(txId) txId.addEventListener('input', checkAllFields);
+            if(txAmount) txAmount.addEventListener('input', checkAllFields);
+            if(techDetail) techDetail.addEventListener('change', checkAllFields);
+            if(userDetail) userDetail.addEventListener('input', checkAllFields);
+        });
+
+        // 3. Logic: File Preview
+        function handleFiles(files) {
+            const list = document.getElementById('fileList');
+            if(files.length > 5) {
+                alert("Maximum 5 files allowed");
+                return;
+            }
+            list.innerText = files.length + " file(s) ready to upload.";
+        }
+
+        // 4. Logic: Submit Transition
+        function submitReport() {
+            // First validate all required fields
+            if(!validateAndSubmit()) {
+                return;
+            }
+            
+            // Show notice
+            const notice = document.getElementById('noticeAlert');
+            notice.classList.add('show');
+            
+            // Hide notice after 3 seconds and show success view
+            setTimeout(function() {
+                notice.classList.remove('show');
+                
+                document.getElementById('reportForm').style.display = 'none';
+                document.getElementById('mainType').style.display = 'none';
+                document.querySelector('.label-sm').style.display = 'none';
+                
+                document.getElementById('finalType').innerText = "Type: " + document.getElementById('mainType').options[document.getElementById('mainType').selectedIndex].text;
+                document.getElementById('successView').style.display = 'block';
+                
+                // Show notification
+                showNotification('Report submitted successfully!', 'success');
+                
+                window.scrollTo(0, 0);
+            }, 2000);
+        }
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() { 
+            window.location.href = 'nointernet.html'; 
+        });
+        
+        // Check every 2 seconds for offline status
+        setInterval(function() { 
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html'; 
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

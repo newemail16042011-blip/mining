@@ -1,0 +1,835 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-bg-hover: rgba(255, 255, 255, 0.1);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --rank-gold: #fbbf24;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            background: var(--dark); 
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            padding-bottom: 90px; 
+            overflow-x: hidden; 
+            min-height: 100vh;
+            background-image: none;
+        }
+
+        /* Top Bar */
+        .top-bar { 
+            padding: 20px 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .top-bar h6 { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .rank-badge {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--rank-gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.1);
+        }
+        
+        .rank-badge i {
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Profile Header */
+        .profile-header {
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: transparent;
+            z-index: -1;
+        }
+        
+        .profile-pic-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+        }
+        
+        .profile-pic {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            color: white;
+            border: 4px solid rgba(255,255,255,0.2);
+            margin: 0 auto;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .profile-pic:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.4);
+        }
+        
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .pic-actions {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .remove-pic-btn {
+            display: none;
+        }
+        
+        .pic-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid var(--dark);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .change-pic-btn {
+            background: linear-gradient(135deg, var(--secondary), #0d9488);
+        }
+        
+        .remove-pic-btn {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+        
+        .pic-btn:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        .pic-btn i {
+            font-size: 0.9rem;
+        }
+
+        /* Username */
+        .username-input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            width: 100%;
+            outline: none;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        .username-input:focus {
+            border-bottom-color: var(--primary);
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .username-input.active {
+            border-bottom-color: var(--secondary);
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 20px 25px;
+        }
+        
+        .glass-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            background: var(--card-bg-hover);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .info-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .info-value-input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            outline: none;
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .info-value-input:focus {
+            border-bottom-color: var(--primary);
+        }
+        
+        .info-value-input.active {
+            border-bottom-color: var(--secondary);
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        
+        .country-icon {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        
+        .location-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        /* Buttons */
+        .btn-action {
+            padding: 16px 25px;
+            border-radius: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            display: none;
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Action Links */
+        .action-link {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: white;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        
+        .action-link:hover {
+            background: var(--card-bg-hover);
+            transform: translateX(5px);
+            border-color: rgba(255,255,255,0.15);
+        }
+        
+        .link-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .link-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .wallet-icon { 
+            background: linear-gradient(135deg, #38b2ac, #0d9488);
+            color: white;
+        }
+        
+        .kyc-icon { 
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .report-icon { 
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .logout-icon { 
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .loginhistory-icon { 
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+        }
+        
+        .link-text {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        /* Bottom Navigation */
+        .nav-bar { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex; 
+            justify-content: space-around; 
+            padding: 12px 0; 
+            border-top: 1px solid var(--border-color); 
+            z-index: 100;
+            box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item { 
+            text-align: center; 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-size: 0.65rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item i { 
+            font-size: 1.3rem; 
+            display: block; 
+            margin-bottom: 4px; 
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-item:hover i {
+            transform: translateY(-3px);
+        }
+        
+        .nav-item.active { 
+            color: var(--secondary);
+        }
+        
+        .nav-item.active i {
+            text-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
+        }
+
+        /* Logout Modal */
+        .modal-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 5000; 
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .confirm-box { 
+            background: linear-gradient(180deg, var(--dark-secondary), var(--dark));
+            width: 90%;
+            max-width: 340px;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center; 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .confirm-box i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .confirm-box h5 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .confirm-box p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        /* Spacer */
+        .spacer { height: 25px; }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div></div>
+        <h6 class="m-0">MY PROFILE</h6>
+        <div class="rank-badge">
+            <i class="fa-solid fa-crown"></i>
+            #1,248
+        </div>
+    </div>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-pic-wrapper">
+            <div class="profile-pic" id="profilePic">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="pic-actions">
+                <div class="pic-btn change-pic-btn" onclick="changeProfilePic()" title="Change Photo">
+                    <i class="fa-solid fa-camera text-white"></i>
+                </div>
+                <div class="pic-btn remove-pic-btn" onclick="removeProfilePic()" title="Remove Photo">
+                    <i class="fa-solid fa-trash text-white"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Username -->
+        <div class="username-wrapper">
+            <input type="text" class="username-input" id="inpUsername" value="Mohsin Ali" readonly>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+        <div class="glass-card">
+            <div class="info-label">Country</div>
+            <div class="info-value">
+                <div class="icon-box country-icon">
+                    <span style="font-size: 1.3rem;">🇵🇰</span>
+                </div>
+                <input type="text" class="info-value-input" id="inpCountry" value="Pakistan" readonly>
+            </div>
+        </div>
+        
+        <div class="glass-card">
+            <div class="info-label">City / Province</div>
+            <div class="info-value">
+                <div class="icon-box location-icon">
+                    <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <input type="text" class="info-value-input" id="inpCity" value="Lahore, Punjab" readonly>
+            </div>
+        </div>
+        
+        <!-- Edit/Save Buttons -->
+        <button class="btn-action btn-edit" id="editBtn" onclick="enableEditing()">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+        </button>
+        
+        <button class="btn-action btn-save" id="saveBtn" onclick="saveDetails()">
+            <i class="fa-solid fa-check-circle"></i> Save Changes
+        </button>
+    </div>
+
+    <!-- Action Links -->
+    <div class="info-section">
+        <a href="#" class="action-link" onclick="openWallet(event)">
+            <div class="link-left">
+                <div class="link-icon wallet-icon">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <span class="link-text">Wallet</span>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </a>
+        
+        <a href="kyc.html" class="action-link">
+            <div class="link-left">
+                <div class="link-icon kyc-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="link-text">KYC Verification</span>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </a>
+        
+        <a href="loginhistory.html" class="action-link">
+            <div class="link-left">
+                <div class="link-icon loginhistory-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <span class="link-text">Login History</span>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </a>
+        
+        <a href="report.html" class="action-link">
+            <div class="link-left">
+                <div class="link-icon report-icon">
+                    <i class="fa-solid fa-flag"></i>
+                </div>
+                <span class="link-text">Report</span>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </a>
+        
+        <a href="#" class="action-link" onclick="toggleModal(true)" style="border-color: rgba(239, 68, 68, 0.2);">
+            <div class="link-left">
+                <div class="link-icon logout-icon">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </div>
+                <span class="link-text">Logout</span>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+        </a>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- Bottom Navigation -->
+    <div class="nav-bar">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fa-solid fa-house"></i> Home
+        </a>
+        <a href="reward.html" class="nav-item">
+            <i class="fa-solid fa-gift"></i> Rewards
+        </a>
+        <a href="invite.html" class="nav-item">
+            <i class="fa-solid fa-user-plus"></i> Invite
+        </a>
+        <a href="profile.html" class="nav-item active">
+            <i class="fa-solid fa-user"></i> Profile
+        </a>
+    </div>
+
+    <!-- Logout Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="confirm-box">
+            <i class="fa-solid fa-right-from-bracket text-danger"></i>
+            <h5>Confirm Logout</h5>
+            <p>Are you sure you want to sign out of Otter Coin?</p>
+            <div class="d-flex gap-3">
+                <button class="btn btn-outline-light flex-grow-1" onclick="toggleModal(false)" style="border-radius: 12px; padding: 12px;">No</button>
+                <button class="btn btn-danger flex-grow-1" onclick="window.location.href='index.html'" style="border-radius: 12px; padding: 12px;">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get active tab from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTab = urlParams.get('active');
+        
+        // Set active class based on URL parameter
+        if (activeTab) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (activeTab === 'invite') {
+                const inviteNav = document.querySelector('a[href="invite.html"]');
+                if (inviteNav) inviteNav.classList.add('active');
+            } else if (activeTab === 'reward') {
+                const rewardNav = document.querySelector('a[href="reward.html"]');
+                if (rewardNav) rewardNav.classList.add('active');
+            } else if (activeTab === 'profile') {
+                const profileNav = document.querySelector('a[href="profile.html"]');
+                if (profileNav) profileNav.classList.add('active');
+            } else if (activeTab === 'home') {
+                const homeNav = document.querySelector('a[href="dashboard.html"]');
+                if (homeNav) homeNav.classList.add('active');
+            }
+        }
+
+        // --- Modal Logic ---
+        function toggleModal(show) {
+            document.getElementById('logoutModal').style.display = show ? 'flex' : 'none';
+        }
+
+        // --- Change Profile Picture ---
+        function changeProfilePic() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('profilePic').innerHTML = '<img src="' + e.target.result + '" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
+                        localStorage.setItem('otterProfilePic', e.target.result);
+                        document.querySelector('.remove-pic-btn').style.display = 'flex';
+                        showNotification('Profile picture updated!', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // --- Remove Profile Picture ---
+        function removeProfilePic() {
+            if (confirm('Are you sure you want to remove your profile picture?')) {
+                document.getElementById('profilePic').innerHTML = '<i class="fa-solid fa-user"></i>';
+                localStorage.removeItem('otterProfilePic');
+                document.querySelector('.remove-pic-btn').style.display = 'none';
+                showNotification('Profile picture removed!', 'success');
+            }
+        }
+
+        // --- Edit/Save Logic ---
+        function enableEditing() {
+            const inputs = document.querySelectorAll('.username-input, .info-value-input');
+            inputs.forEach(function(inp) {
+                inp.readOnly = false;
+                inp.classList.add('active');
+            });
+            document.getElementById('editBtn').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'flex';
+        }
+
+        function saveDetails() {
+            const inputs = document.querySelectorAll('.username-input, .info-value-input');
+            inputs.forEach(function(inp) {
+                inp.readOnly = true;
+                inp.classList.remove('active');
+            });
+            document.getElementById('editBtn').style.display = 'flex';
+            document.getElementById('saveBtn').style.display = 'none';
+            
+            // Save to localStorage
+            localStorage.setItem('otterUsername', document.getElementById('inpUsername').value);
+            localStorage.setItem('otterCountry', document.getElementById('inpCountry').value);
+            localStorage.setItem('otterCity', document.getElementById('inpCity').value);
+            
+            showNotification('Profile updated successfully!', 'success');
+        }
+        
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- Load saved data ---
+        window.onload = function() {
+            // Load profile pic
+            const savedPic = localStorage.getItem('otterProfilePic');
+            if (savedPic) {
+                document.getElementById('profilePic').innerHTML = '<img src="' + savedPic + '" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">';
+                document.querySelector('.remove-pic-btn').style.display = 'flex';
+            }
+            
+            // Load other data
+            const savedUsername = localStorage.getItem('otterUsername');
+            const savedCountry = localStorage.getItem('otterCountry');
+            const savedCity = localStorage.getItem('otterCity');
+            
+            if (savedUsername) document.getElementById('inpUsername').value = savedUsername;
+            if (savedCountry) document.getElementById('inpCountry').value = savedCountry;
+            if (savedCity) document.getElementById('inpCity').value = savedCity;
+        };
+
+        // --- Wallet Navigation ---
+        function openWallet(event) {
+            event.preventDefault();
+            const hasWallet = localStorage.getItem('otterWalletReady') === 'true';
+            window.location.href = hasWallet ? 'mainwallet.html' : 'wallet.html';
+        }
+    </script>
+    
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

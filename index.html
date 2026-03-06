@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+        }
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* Left Side: Image */
+        .left-side {
+            flex: 1;
+            background: url('image.png') no-repeat center center;
+            background-size: contain;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Right Side: Login Card */
+        .right-side {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--dark);
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-card h2 {
+            color: var(--light);
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #2b6cb0, #38b2ac);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-card p {
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            color: var(--light);
+            font-size: 0.9rem;
+        }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white !important;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary);
+            box-shadow: none;
+        }
+
+        .password-toggle {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .password-toggle:hover {
+            color: var(--secondary);
+        }
+
+        .btn-login {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .extra-links {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .extra-links a {
+            color: var(--secondary);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .extra-links a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        /* Mobile View Fix */
+        @media (max-width: 768px) {
+            .left-side {
+                display: none; /* Mobile par image chhupa di taake card sahi dikhe */
+            }
+            .right-side {
+                flex: 1;
+            }
+        }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        
+        .notification-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .notification-toast i {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <div class="main-container">
+        <div class="left-side"></div>
+
+        <div class="right-side">
+            <div class="login-card">
+                <h2>Welcome to Otter Coin</h2>
+                <p>Please login to your account</p>
+
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                            <span class="input-group-text password-toggle" onclick="togglePassword()">
+                                <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="text-end mb-4">
+                        <a href="forgot.html" style="color: var(--secondary); font-size: 0.85rem; text-decoration: none;">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-login">Login</button>
+                </form>
+
+                <div class="extra-links">
+                    <span style="color: #94a3b8;">Don't have an account?</span> 
+                    <a href="signup.html">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - Update this to your backend URL
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        // Check system status on page load
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/system/status`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store system status in localStorage
+                    localStorage.setItem('systemStatus', JSON.stringify(result));
+                    
+                    // Check maintenance mode
+                    if (result.maintenance) {
+                        localStorage.setItem('userMaintenance', 'true');
+                        window.location.href = 'maintenance.html';
+                        return false;
+                    }
+                    
+                    // Check wallet freeze
+                    if (result.wallet_frozen) {
+                        localStorage.setItem('globalFreeze', 'true');
+                        window.location.href = 'freeze.html';
+                        return false;
+                    }
+                    
+                    return true;
+                }
+            } catch (error) {
+                console.error('Failed to check system status:', error);
+                // Continue to login page if API is not available
+                return true;
+            }
+            return true;
+        }
+        
+        // Run system check on page load
+        checkSystemStatus();
+        
+        // Check localStorage for freeze/maintenance
+        (function() {
+            const isGlobalFrozen = localStorage.getItem('globalFreeze') === 'true';
+            if (isGlobalFrozen) {
+                window.location.href = 'freeze.html';
+            }
+            
+            // Check if maintenance mode is on
+            const isMaintenance = localStorage.getItem('userMaintenance') === 'true';
+            if (isMaintenance) {
+                window.location.href = 'maintenance.html';
+            }
+        })();
+        
+        // Password Show/Hide Function
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = "password";
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Login Logic with Backend API
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const submitBtn = document.querySelector('.btn-login');
+            
+            // Show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Logging in...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store user data
+                    localStorage.setItem('userData', JSON.stringify(result.data));
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    // Store system status if returned
+                    if (result.system) {
+                        localStorage.setItem('systemStatus', JSON.stringify(result.system));
+                    }
+                    
+                    showNotification('Login successful! Welcome back.', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    // Handle specific error codes
+                    if (result.code === 'WALLET_FROZEN') {
+                        showNotification('Your wallet is frozen. Contact support.', 'error');
+                    } else {
+                        showNotification(result.message || 'Login failed. Please try again.', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification('Connection error. Please check if server is running.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Login';
+            }
+        });
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() { 
+            window.location.href = 'nointernet.html'; 
+        });
+        
+        // Check every 2 seconds for offline status
+        setInterval(function() { 
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html'; 
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

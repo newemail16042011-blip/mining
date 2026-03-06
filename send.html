@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send OTC | Otter Coin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body { background-color: var(--dark); color: var(--light); font-family: 'Segoe UI', sans-serif; margin: 0; overflow-x: hidden; }
+
+        /* 🧱 Header */
+        .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .container-send { padding: 20px; max-width: 500px; margin: 0 auto; }
+
+        /* 📍 Input Styling */
+        .input-label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px; display: block; }
+        .input-box { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 12px 15px; display: flex; align-items: center; margin-bottom: 5px; }
+        .input-box input { background: transparent; border: none; color: white; flex-grow: 1; outline: none; }
+        .icon-btn { color: var(--secondary); cursor: pointer; margin-left: 12px; font-size: 1.1rem; }
+
+        /* 💰 Balance & Fees */
+        .balance-txt { font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between; padding: 0 5px; margin-bottom: 20px; }
+        .fee-card { background: var(--card-bg); padding: 15px; border-radius: 15px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.05); }
+
+        /* 🔘 Buttons & Reason Note */
+        .btn-send { width: 100%; padding: 16px; border-radius: 15px; border: none; background: linear-gradient(to right, var(--primary), var(--secondary)); color: white; font-weight: 800; transition: 0.3s; }
+        .btn-send:disabled { opacity: 0.3; filter: grayscale(1); cursor: not-allowed; }
+        .reason-note { font-size: 0.75rem; color: var(--warning); margin-top: 12px; text-align: center; display: block; font-weight: 500; }
+        
+        /* Notification Toast Styles */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .notification-toast.show {
+            opacity: 1;
+            visibility: visible;
+            top: 30px;
+        }
+        
+        .notification-toast.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+        
+        .notification-toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        /* 📷 QR SCANNER OVERLAY */
+        #qr-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 5000; background: #000; display: none; flex-direction: column; }
+        #reader { flex-grow: 1; width: 100%; }
+        .scanner-footer { padding: 30px; background: #000; text-align: center; }
+
+        /* 🔔 POPUP MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+        .modal-box { background: #1e293b; border-radius: 25px; padding: 25px; width: 100%; max-width: 380px; text-align: center; }
+
+        /* ✅ FULL STATE SCREENS */
+        .full-state { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4000; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <div id="mainPage">
+        <div class="header">
+            <a href="mainwallet.html" style="color: white;"><i class="fa-solid fa-arrow-left"></i></a>
+            <h6 class="m-0">Send OTC</h6>
+            <i class="fa-solid fa-circle-question" style="opacity: 0.5;"></i>
+        </div>
+
+        <div class="container-send">
+            <label class="input-label">Recipient Address</label>
+            <div class="input-box">
+                <input type="text" id="addressInput" placeholder="Enter or scan address" oninput="validateForm()">
+                <i class="fa-solid fa-paste icon-btn" onclick="pasteAddress()"></i>
+                <i class="fa-solid fa-camera icon-btn" onclick="startScanner()"></i>
+            </div>
+
+            <label class="input-label mt-3">Amount (OTC)</label>
+            <div class="input-box">
+                <input type="number" id="amountInput" placeholder="0.00" oninput="validateForm()">
+                <span class="fw-bold small text-info" onclick="useMax()" style="cursor:pointer">MAX</span>
+            </div>
+            <div class="balance-txt">
+                <span>Available: <b id="availableBal">90.89</b> OTC</span>
+                <span id="balErr" style="color:var(--danger); display:none;">Insufficient Balance!</span>
+            </div>
+
+            <div class="fee-card">
+                <div class="d-flex justify-content-between mb-2 small text-muted"><span>Network Fee</span><b>0.01 OTC</b></div>
+                <div class="d-flex justify-content-between fw-bold"><span>Total to send</span><span id="totalDisplay" class="text-info">0.00 OTC</span></div>
+            </div>
+
+            <button class="btn-send" id="sendBtn" disabled onclick="openConfirm()">Send OTC</button>
+            <span id="reasonNote" class="reason-note"></span>
+        </div>
+    </div>
+
+    <div id="qr-overlay">
+        <div id="reader"></div>
+        <div class="scanner-footer">
+            <button class="btn btn-outline-light px-5 py-2" onclick="stopScanner()" style="border-radius: 30px;">
+                <i class="fa-solid fa-xmark me-2"></i> Close Scanner
+            </button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <h5 class="mb-4">Confirm Transaction</h5>
+            <div class="text-start small text-muted mb-4 p-3" style="background: rgba(0,0,0,0.2); border-radius: 15px;">
+                To: <b class="text-light d-block text-truncate" id="confirmTo">...</b>
+                Amount: <b class="text-light d-block" id="confirmAmt">0 OTC</b>
+                Fee: <b class="text-light d-block">0.01 OTC</b>
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                Total: <b class="text-info d-block fs-5" id="confirmTotal">0 OTC</b>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-light flex-grow-1" onclick="closeConfirm()">Cancel</button>
+                <button class="btn btn-info flex-grow-1 fw-bold" onclick="executeTransaction()">Confirm Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="full-state" id="processingState">
+        <div class="spinner-border text-info mb-3" style="width: 3.5rem; height: 3.5rem;"></div>
+        <h4>Transaction processing…</h4>
+    </div>
+
+    <div class="full-state" id="successState">
+        <i class="fa-solid fa-circle-check text-success mb-3" style="font-size: 5rem;"></i>
+        <h3>Transaction Sent!</h3>
+        <p class="text-muted">Transaction sent successfully</p>
+        <button class="btn-send mt-4" onclick="location.href='mainwallet.html'">Back to Wallet</button>
+    </div>
+
+    <script>
+        // Check if accounts are frozen or maintenance mode is on
+        (function() {
+            const isGlobalFrozen = localStorage.getItem('globalFreeze') === 'true';
+            if (isGlobalFrozen) {
+                window.location.href = 'freeze.html';
+            }
+            
+            // Check if maintenance mode is on
+            const isMaintenance = localStorage.getItem('userMaintenance') === 'true';
+            if (isMaintenance) {
+                window.location.href = 'maintenance.html';
+            }
+        })();
+        
+        // Notification Function
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toast.className = 'notification-toast ' + type;
+            toastMessage.textContent = message;
+            
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        const USER_BALANCE = 90.89;
+        const NETWORK_FEE = 0.01;
+        const IS_KYC_APPROVED = false; // Note: Isay true kar dain jab KYC approve ho jaye
+
+        // 1. Logic: Form Validation & Reason Note
+        function validateForm() {
+            const addr = document.getElementById('addressInput').value.trim();
+            const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+            const sendBtn = document.getElementById('sendBtn');
+            const reasonNote = document.getElementById('reasonNote');
+            const balErr = document.getElementById('balErr');
+            const total = amt + NETWORK_FEE;
+
+            document.getElementById('totalDisplay').innerText = (amt > 0 ? total.toFixed(2) : "0.00") + " OTC";
+
+            let msg = "";
+
+            if (!IS_KYC_APPROVED) {
+                msg = "⚠️ Complete KYC to send funds";
+            } else if (addr.length < 5) {
+                msg = "⚠️ Enter a valid recipient address";
+            } else if (amt <= 0) {
+                msg = "⚠️ Enter a valid amount";
+            } else if (total > USER_BALANCE) {
+                msg = "❌ Insufficient balance";
+                balErr.style.display = 'inline';
+            } else {
+                balErr.style.display = 'none';
+                msg = ""; // Button can be enabled
+            }
+
+            reasonNote.innerText = msg;
+            sendBtn.disabled = (msg !== "");
+        }
+
+        // 2. Logic: Paste from Clipboard
+        async function pasteAddress() {
+            const text = await navigator.clipboard.readText();
+            document.getElementById('addressInput').value = text;
+            validateForm();
+        }
+
+        // 3. Logic: MAX Button
+        function useMax() {
+            if(USER_BALANCE > NETWORK_FEE) {
+                document.getElementById('amountInput').value = (USER_BALANCE - NETWORK_FEE).toFixed(2);
+                validateForm();
+            }
+        }
+
+        // 4. Logic: QR Scanner (With Switching)
+        let html5QrCode;
+        function startScanner() {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('qr-overlay').style.display = 'flex';
+            
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                { fps: 15, qrbox: 250 },
+                (decodedText) => {
+                    document.getElementById('addressInput').value = decodedText;
+                    stopScanner();
+                    validateForm();
+                }
+            ).catch(err => {
+                alert("Camera error. Please allow permissions.");
+                stopScanner();
+            });
+        }
+
+        function stopScanner() {
+            if(html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    document.getElementById('qr-overlay').style.display = 'none';
+                    document.getElementById('mainPage').style.display = 'block';
+                });
+            } else {
+                document.getElementById('qr-overlay').style.display = 'none';
+                document.getElementById('mainPage').style.display = 'block';
+            }
+        }
+
+        // 5. Logic: Confirmation Flow
+        function openConfirm() {
+            document.getElementById('confirmTo').innerText = document.getElementById('addressInput').value;
+            document.getElementById('confirmAmt').innerText = document.getElementById('amountInput').value + " OTC";
+            document.getElementById('confirmTotal').innerText = document.getElementById('totalDisplay').innerText;
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function closeConfirm() { document.getElementById('confirmModal').style.display = 'none'; }
+
+        function executeTransaction() {
+            // Get transaction details
+            const toAddress = document.getElementById('addressInput').value;
+            const amount = document.getElementById('amountInput').value;
+            
+            // Generate transaction hash
+            const txHash = generateTxHash();
+            
+            // Create transaction object
+            const transaction = {
+                id: 'TX-' + Date.now(),
+                type: 'sent',
+                amount: parseFloat(amount),
+                toAddress: toAddress,
+                txHash: txHash,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+                status: 'Completed'
+            };
+            
+            // Save to localStorage
+            saveTransaction(transaction);
+            
+            closeConfirm();
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('processingState').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('processingState').style.display = 'none';
+                document.getElementById('successState').style.display = 'flex';
+                // Show notification for successful send
+                showNotification('Transaction sent successfully!', 'success');
+            }, 3000);
+        }
+        
+        // Generate a random transaction hash
+        function generateTxHash() {
+            const chars = '0123456789abcdef';
+            let hash = '0x';
+            for (let i = 0; i < 64; i++) {
+                hash += chars[Math.floor(Math.random() * 16)];
+            }
+            return hash;
+        }
+        
+        // Save transaction to localStorage
+        function saveTransaction(transaction) {
+            let transactions = JSON.parse(localStorage.getItem('otcTransactions') || '[]');
+            transactions.unshift(transaction); // Add to beginning
+            localStorage.setItem('otcTransactions', JSON.stringify(transactions));
+        }
+
+        // Initial Run
+        window.onload = validateForm;
+    </script>
+    
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

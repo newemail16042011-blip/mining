@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otter Support | Real-time Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #2b6cb0;
+            --secondary: #38b2ac;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --light: #f7fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --chat-area: #1e293b;
+            --user-bubble: linear-gradient(135deg, #2b6cb0, #38b2ac);
+            --support-bubble: #1e293b;
+            --accent: #38b2ac;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 🔝 HEADER */
+        .chat-header {
+            padding: 15px 20px;
+            background: var(--dark-light);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .chat-header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .online-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 10px var(--accent); }
+
+        /* 💬 CHAT AREA */
+        #chat-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: var(--chat-area);
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            position: relative;
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .support-msg {
+            align-self: flex-start;
+            background: var(--support-bubble);
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: var(--user-bubble);
+            color: #000;
+            font-weight: 500;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        .time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 5px;
+            display: block;
+            text-align: right;
+        }
+
+        /* ✓✓ TICK MARKS */
+        .message-status {
+            font-size: 0.7rem;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        .ticks-sent {
+            color: #666;
+        }
+        .ticks-seen {
+            color: #000;
+        }
+
+        /* SEEN TEXT */
+        .seen-text {
+            font-size: 0.6rem;
+            color: #000;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        /* ⌨️ INPUT BAR */
+        .input-area {
+            padding: 15px 20px;
+            background: var(--input-bar);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .msg-input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: white;
+            outline: none;
+        }
+
+        .icon-btn { color: var(--accent); font-size: 1.3rem; cursor: pointer; transition: 0.2s; }
+        .icon-btn:hover { transform: scale(1.1); }
+        .send-btn { background: var(--accent); color: black; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; opacity: 0.5; pointer-events: none; }
+        .send-btn.active { opacity: 1; pointer-events: auto; }
+
+        /* 🖼️ PREVIEW MODAL */
+        #img-preview {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            background: var(--support-bubble);
+            padding: 10px;
+            border-radius: 15px;
+            display: none;
+            border: 1px solid var(--accent);
+        }
+        .preview-thumb { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div class="chat-header">
+        <a href="setting.html"><i class="fa-solid fa-chevron-left"></i></a>
+        <div>
+            <div class="fw-bold" style="font-size: 1rem;">Otter Support</div>
+            <div style="font-size: 0.7rem; color: var(--accent);"><span class="online-dot"></span>Online</div>
+        </div>
+    </div>
+
+    <div id="chat-content">
+        <div class="bubble support-msg">
+            👋 Welcome to Otter Coin Support<br><br>
+            Please select your issue or type your message. Our agents are ready to help.
+            <span class="time">Just now</span>
+        </div>
+    </div>
+
+    <div id="img-preview">
+        <img src="" id="thumb" class="preview-thumb">
+        <i class="fa-solid fa-circle-xmark text-danger" style="position:absolute; top:-5px; right:-5px; cursor:pointer;" onclick="cancelImage()"></i>
+    </div>
+
+    <div class="input-area">
+        <label for="img-input" class="icon-btn"><i class="fa-solid fa-camera"></i></label>
+        <input type="file" id="img-input" hidden accept="image/*">
+        
+        <input type="text" id="user-input" class="msg-input" placeholder="Type your message..." oninput="checkInput()">
+        
+        <button id="send-btn" class="send-btn" onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+
+    <script>
+        const chatContent = document.getElementById('chat-content');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const imgInput = document.getElementById('img-input');
+        const imgPreview = document.getElementById('img-preview');
+        const thumb = document.getElementById('thumb');
+
+        let selectedImageBase64 = null;
+
+        // Check if button should be active
+        function checkInput() {
+            if (userInput.value.trim().length > 0 || selectedImageBase64) {
+                sendBtn.classList.add('active');
+            } else {
+                sendBtn.classList.remove('active');
+            }
+        }
+
+        // Image Selection Handle
+        imgInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    selectedImageBase64 = event.target.result;
+                    thumb.src = selectedImageBase64;
+                    imgPreview.style.display = 'block';
+                    checkInput();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function cancelImage() {
+            selectedImageBase64 = null;
+            imgPreview.style.display = 'none';
+            imgInput.value = "";
+            checkInput();
+        }
+
+        // Send Message Function
+        let messageCount = 0;
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (text === "" && !selectedImageBase64) return;
+
+            messageCount++;
+            const msgId = 'msg-' + messageCount;
+            
+            let messageHtml = `<div class="bubble user-msg" id="${msgId}">`;
+            
+            if (selectedImageBase64) {
+                messageHtml += `<img src="${selectedImageBase64}" class="chat-img"><br>`;
+            }
+            
+            if (text !== "") {
+                messageHtml += `<span>${text}</span>`;
+            }
+
+            messageHtml += `<span class="time" style="color:#000">${timeStr} <span class="message-status ticks-sent">✓✓</span></span></div>`;
+
+            // Append to Chat
+            chatContent.innerHTML += messageHtml;
+
+            // Clear Inputs
+            userInput.value = "";
+            cancelImage();
+            chatContent.scrollTop = chatContent.scrollHeight;
+            
+            // Simulate admin seen after 2 seconds (for demo purposes)
+            setTimeout(() => {
+                markAsSeen(msgId);
+            }, 2000);
+            
+            // Note: No auto-reply here. Silence until a real supporter replies.
+        }
+
+        // Mark message as seen
+        function markAsSeen(msgId) {
+            const msgElement = document.getElementById(msgId);
+            if (msgElement) {
+                const statusSpan = msgElement.querySelector('.message-status');
+                if (statusSpan) {
+                    statusSpan.className = 'message-status ticks-seen';
+                    statusSpan.innerHTML = '✓✓';
+                }
+                // Add "Seen" text
+                const timeSpan = msgElement.querySelector('.time');
+                if (timeSpan && !timeSpan.querySelector('.seen-text')) {
+                    timeSpan.innerHTML += '<span class="seen-text">Seen</span>';
+                }
+            }
+        }
+
+        // Allow 'Enter' key to send
+        userInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+    </script>
+    <script>
+        // Store last page using localStorage for persistent storage
+        localStorage.setItem('lastPage', window.location.href);
+        
+        // Offline detection - redirect to nointernet.html
+        window.addEventListener('offline', function() {
+            window.location.href = 'nointernet.html';
+        });
+        setInterval(function() {
+            if (!navigator.onLine) {
+                window.location.href = 'nointernet.html';
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
